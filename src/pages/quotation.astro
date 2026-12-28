@@ -1,0 +1,677 @@
+---
+import { Check } from '@lucide/astro';
+import { API_URL, CONTACT } from '@/config';
+import { GROUPS } from '@/data/features';
+import { ICONS } from '@/data/icons';
+import Base from '@/layouts/Base.astro';
+
+const NOW = ['Registers', 'Excel', 'Another software', 'Our own software'];
+const ROLES = ['Owner', 'Trustee', 'Principal', 'Administrator', 'Other'];
+const CALL = ['Morning', 'Afternoon', 'Evening'];
+const STEPS = ['Your school', 'What you need', 'Where to reach you'];
+---
+
+<Base
+  title="Get a quotation from ScholarEQ"
+  description="Tell ScholarEQ about your school in three short steps and get a written quotation and a demo."
+  noAsk
+>
+  <quote-form class="wrap" data-api={API_URL} data-whatsapp={CONTACT.whatsapp} data-email={CONTACT.email}>
+    <form novalidate>
+      <h1>Get a quotation</h1>
+      <ol class="steps">
+        {STEPS.map((s, i) => <li aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span>{s}</li>)}
+      </ol>
+
+      <section data-step="0">
+        <h2 tabindex="-1">Tell us about your school</h2>
+        <div class="fields">
+          <label class="wide">School or trust<input name="school" autocomplete="organization" maxlength="120" /><small></small></label>
+          <label>City<input name="city" autocomplete="address-level2" maxlength="60" /><small></small></label>
+          <div class="field">
+            <span id="how-many">Schools or branches</span>
+            <div class="count" role="group" aria-labelledby="how-many">
+              <button type="button" data-add="-1" aria-label="One school less">−</button>
+              <output name="schools">1</output>
+              <button type="button" data-add="1" aria-label="One school more">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="field range">
+          <label for="students">Students in all</label>
+          <output for="students" id="students-out">750</output>
+          <input id="students" name="students" type="range" min="0" max="40" value="13" />
+          <p class="ends"><span>100</span><span>20,000 or more</span></p>
+        </div>
+        <fieldset class="field">
+          <legend>What do you use today?</legend>
+          <div class="chips">
+            {NOW.map((n, i) => <label><input type="radio" name="now" value={n} checked={i === 0} /><span>{n}</span></label>)}
+          </div>
+        </fieldset>
+      </section>
+
+      <section data-step="1" hidden>
+        <h2 tabindex="-1">What do you need?</h2>
+        <p class="hint">Choose as many as you like. You can add or remove parts later.</p>
+        <fieldset>
+          <legend class="sr">Parts of ScholarEQ</legend>
+          <div class="parts">
+            {GROUPS.map((g) => {
+              const Icon = ICONS[g.key];
+              return (
+                <label>
+                  <input type="checkbox" name="parts" value={g.title} />
+                  <Icon size={22} stroke-width={1.75} aria-hidden="true" />
+                  <span><strong>{g.title}</strong>{g.short}</span>
+                  <Check class="tick" size={18} stroke-width={3} aria-hidden="true" />
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        <button type="button" class="all">Choose everything</button>
+        <p class="error" role="alert" id="parts-error"></p>
+      </section>
+
+      <section data-step="2" hidden>
+        <h2 tabindex="-1">Where can we reach you?</h2>
+        <div class="fields">
+          <label>Your name<input name="name" autocomplete="name" maxlength="80" /><small></small></label>
+          <label>You are the<select name="role">{ROLES.map((r) => <option>{r}</option>)}</select></label>
+          <label>Phone or WhatsApp<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" /><small></small></label>
+          <label>Email <span class="soft">(optional)</span><input name="email" type="email" autocomplete="email" maxlength="120" /><small></small></label>
+        </div>
+        <fieldset class="field">
+          <legend>Best time for a call</legend>
+          <div class="chips">
+            {CALL.map((n, i) => <label><input type="radio" name="call" value={n} checked={i === 0} /><span>{n}</span></label>)}
+          </div>
+        </fieldset>
+        <label class="note">Anything we should know? <span class="soft">(optional)</span><textarea name="note" rows="3" maxlength="800"></textarea></label>
+        <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <p class="use">We use these details only to call you and prepare your quotation. <a href="/privacy">Privacy</a></p>
+      </section>
+
+      <div class="failed" role="alert" hidden>
+        <p></p>
+        <a class="other" hidden></a>
+      </div>
+      <div class="move">
+        <button type="button" class="button plain back" hidden>Back</button>
+        <button class="button next">Continue</button>
+      </div>
+    </form>
+
+    <section class="done" hidden>
+      <h1 tabindex="-1">We have your request</h1>
+      <p class="lead"></p>
+      <a class="button plain" href="/features">See all features</a>
+    </section>
+
+    <aside aria-label="Your request so far">
+      <p class="paper">ScholarEQ <span>Quotation request</span></p>
+      <h2 id="s-school">Your school</h2>
+      <p id="s-city" class="soft">City</p>
+      <dl>
+        <div><dt>Schools</dt><dd id="s-schools">1</dd></div>
+        <div><dt>Students</dt><dd id="s-students">750</dd></div>
+        <div><dt>Using today</dt><dd id="s-now">Registers</dd></div>
+      </dl>
+      <h3>Parts</h3>
+      <ul id="s-parts"><li class="soft">Chosen in the next step</li></ul>
+      <div class="next-up">
+        <h3>What happens next</h3>
+        <p>We call you, show you the parts you chose, and send a written quotation with a price for each.</p>
+      </div>
+    </aside>
+  </quote-form>
+</Base>
+
+<script>
+  /** Small steps for small schools, large ones for groups. */
+  const studentsAt = (n: number) =>
+    n < 19 ? 100 + n * 50 : n < 28 ? 1000 + (n - 18) * 200 : n < 36 ? 3000 + (n - 28) * 1000 : [12000, 14000, 16000, 18000, 20000][n - 36];
+  const count = (n: number) => `${n.toLocaleString('en-IN')}${n >= 20000 ? ' or more' : ''}`;
+
+  class QuoteForm extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(q: string) => this.querySelector<T>(q)!;
+      const form = $<HTMLFormElement>('form');
+      const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+      const marks = [...form.querySelectorAll<HTMLElement>('.steps li')];
+      const all = () => [...form.querySelectorAll<HTMLInputElement>('[name=parts]')];
+      const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+      const value = (name: string) => field(name).value.trim();
+      const parts = () => all().filter((p) => p.checked).map((p) => p.value);
+      const tried = new Set<string>();
+      let step = 0;
+      let schools = 1;
+
+      const CHECKS: Record<string, [number, (v: string) => string]> = {
+        school: [0, (v) => (v.length > 1 ? '' : 'Write the name of the school or trust')],
+        city: [0, (v) => (v.length > 1 ? '' : 'Write the city')],
+        name: [2, (v) => (v.length > 1 ? '' : 'Write your name')],
+        phone: [2, (v) => (/^\+?[\d\s-]+$/.test(v) && v.replace(/\D/g, '').length >= 10 ? '' : 'Write a phone number with at least 10 digits')],
+        email: [2, (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'This email does not look right')],
+      };
+      const check = (name: string) => {
+        const problem = tried.has(name) ? CHECKS[name][1](value(name)) : '';
+        const input = field(name);
+        const small = input.parentElement!.querySelector('small')!;
+        small.id = `${name}-problem`;
+        small.textContent = problem;
+        input.setAttribute('aria-invalid', String(!!problem));
+        input.setAttribute('aria-describedby', small.id);
+        return !problem;
+      };
+      const write = () => {
+        const students = count(studentsAt(Number(value('students'))));
+        $('#students-out').textContent = students;
+        field('students').setAttribute('aria-valuetext', `${students} students`);
+        $('.count output').textContent = String(schools);
+        $('#s-school').textContent = value('school') || 'Your school';
+        $('#s-city').textContent = value('city') || 'City';
+        $('#s-schools').textContent = String(schools);
+        $('#s-students').textContent = students;
+        $('#s-now').textContent = value('now');
+        const chosen = parts();
+        $('#s-parts').replaceChildren(
+          ...(chosen.length ? chosen : ['None chosen yet']).map((p) => {
+            const li = document.createElement('li');
+            li.textContent = p;
+            li.classList.toggle('soft', !chosen.length);
+            return li;
+          }),
+        );
+        if (chosen.length) $('#parts-error').textContent = '';
+        $('.all').textContent = chosen.length === all().length ? 'Clear all' : 'Choose everything';
+      };
+      const show = (n: number, focus = true) => {
+        step = n;
+        steps.forEach((s, i) => (s.hidden = i !== n));
+        marks.forEach((m, i) => {
+          if (i === n) m.setAttribute('aria-current', 'step');
+          else m.removeAttribute('aria-current');
+          m.classList.toggle('past', i < n);
+        });
+        failed.hidden = true;
+        $('.back').hidden = n === 0;
+        $('.next').textContent = n === steps.length - 1 ? 'Request a quotation' : 'Continue';
+        if (focus) {
+          steps[n].querySelector('h2')!.focus({ preventScroll: true });
+          this.scrollIntoView({ block: 'start' });
+        }
+      };
+      const text = () =>
+        [
+          'Quotation request',
+          `${value('school')}, ${value('city')}\nSchools: ${schools}\nStudents: ${$('#s-students').textContent}\nUsing today: ${value('now')}`,
+          `Parts:\n${parts().map((p) => `- ${p}`).join('\n')}`,
+          `${value('name')}, ${value('role')}\nPhone: ${value('phone')}${value('email') ? `\nEmail: ${value('email')}` : ''}\nBest time: ${value('call')}`,
+          value('note'),
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+      // The same for every try, so a request sent again after a lost answer is saved once.
+      const id = crypto.randomUUID();
+      const failed = $('.failed');
+      const fail = (message: string) => {
+        const { whatsapp, email } = this.dataset;
+        const other = $<HTMLAnchorElement>('.other');
+        const body = encodeURIComponent(text());
+        failed.hidden = false;
+        failed.querySelector('p')!.textContent = message;
+        other.hidden = !whatsapp && !email;
+        other.target = whatsapp ? '_blank' : '';
+        other.rel = 'noopener';
+        other.textContent = whatsapp ? 'Send it on WhatsApp instead' : 'Send it by email instead';
+        other.href = whatsapp
+          ? `https://wa.me/${whatsapp}?text=${body}`
+          : `mailto:${email}?subject=${encodeURIComponent('Quotation request')}&body=${body}`;
+      };
+      const send = async () => {
+        const button = $<HTMLButtonElement>('.next');
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        failed.hidden = true;
+        try {
+          const res = await fetch(`${this.dataset.api}/quotations`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(20_000),
+            body: JSON.stringify({
+              id,
+              schoolName: value('school'),
+              city: value('city'),
+              schools,
+              students: studentsAt(Number(value('students'))),
+              usingNow: value('now'),
+              parts: parts(),
+              name: value('name'),
+              role: value('role'),
+              phone: value('phone'),
+              email: value('email'),
+              bestTime: value('call'),
+              message: value('note'),
+              website: value('website'),
+            }),
+          });
+          if (!res.ok) {
+            const { fields } = await res.json().catch(() => ({}));
+            const first = fields && Object.values(fields)[0];
+            return fail(
+              res.status === 429
+                ? 'Too many tries from this connection. Wait ten minutes and send it again.'
+                : first
+                  ? `Your request was not sent. ${first}.`
+                  : 'Your request was not sent. Something went wrong on our side. Please try again.',
+            );
+          }
+          $('.done .lead').textContent =
+            `We will call you on ${value('phone')}. You asked for: ${value('call').toLowerCase()}.`;
+          form.hidden = true;
+          $('.done').hidden = false;
+          $('.done h1').focus({ preventScroll: true });
+          this.scrollIntoView({ block: 'start' });
+        } catch {
+          fail('Your request was not sent. Check your internet connection and try again.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Request a quotation';
+        }
+      };
+
+      form.addEventListener('input', (e) => {
+        write();
+        const { name } = e.target as HTMLInputElement;
+        if (name in CHECKS) check(name);
+      });
+      form.addEventListener('focusout', (e) => {
+        const { name, value } = e.target as HTMLInputElement;
+        if (name in CHECKS && value) {
+          tried.add(name);
+          check(name);
+        }
+      });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const names = Object.keys(CHECKS).filter((n) => CHECKS[n][0] === step);
+        names.forEach((n) => tried.add(n));
+        const wrong = names.filter((n) => !check(n));
+        if (wrong.length) return field(wrong[0]).focus();
+        if (step === 1 && !parts().length) {
+          $('#parts-error').textContent = 'Choose at least one part';
+          return all()[0].focus();
+        }
+        if (step < steps.length - 1) show(step + 1);
+        else send();
+      });
+      $('.count').addEventListener('click', (e) => {
+        const add = (e.target as HTMLElement).dataset.add;
+        schools = Math.min(99, Math.max(1, schools + Number(add ?? 0)));
+        write();
+      });
+      $('.all').addEventListener('click', () => {
+        const on = parts().length < all().length;
+        all().forEach((p) => (p.checked = on));
+        write();
+      });
+      $('.back').addEventListener('click', () => show(step - 1));
+      write();
+      show(0, false);
+    }
+  }
+  if (!customElements.get('quote-form')) customElements.define('quote-form', QuoteForm);
+</script>
+
+<style>
+  quote-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23rem;
+    gap: clamp(2rem, 6vw, 5.5rem);
+    align-items: start;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    scroll-margin-top: 4.5rem;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+  }
+  form h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.6rem;
+    outline: 0;
+  }
+  .steps {
+    display: flex;
+    gap: 0.75rem;
+    margin-block: 1.75rem 2.75rem;
+  }
+  .steps li {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 3px solid var(--line);
+    line-height: 1.3;
+    color: var(--soft);
+  }
+  .steps .past,
+  .steps [aria-current] {
+    border-color: var(--blue);
+  }
+  .steps [aria-current] {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .soft,
+  aside :global(li.soft) {
+    font-weight: 400;
+    color: var(--soft);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+  }
+  .fields .wide {
+    grid-column: 1 / -1;
+  }
+  .fields label,
+  .note,
+  .field > span,
+  .field > label,
+  legend:not(.sr) {
+    padding: 0;
+    font-weight: 560;
+  }
+  input:not([type='radio'], [type='checkbox'], [type='range']),
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 3.1rem;
+    margin-top: 0.35rem;
+    padding: 0.5rem 0.95rem 0.4rem;
+    border: 1.5px solid #b9c5de;
+    border-radius: 0.5rem;
+    font-weight: 400;
+    background: #fff;
+  }
+  :is(input, select, textarea):focus-visible {
+    border-color: var(--blue);
+    outline: 3px solid #cddafb;
+    outline-offset: 0;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--red) !important;
+  }
+  small,
+  .error {
+    display: block;
+    min-height: 1.4rem;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--red);
+  }
+  .field {
+    margin-top: 1.75rem;
+  }
+  .fields .field {
+    margin: 0;
+  }
+  .count {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    margin-top: 0.35rem;
+    border: 1.5px solid #b9c5de;
+    border-radius: 0.5rem;
+  }
+  .count button {
+    width: 3rem;
+    height: 2.9rem;
+    border: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+    background: none;
+  }
+  .count button:hover {
+    background: var(--mist);
+  }
+  .count output {
+    min-width: 2.5rem;
+    text-align: center;
+    font-weight: 600;
+  }
+  .range {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .range output {
+    font-size: 1.9rem;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .range input,
+  .ends {
+    grid-column: 1 / -1;
+  }
+  .range input {
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    accent-color: var(--blue);
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    color: var(--soft);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+  .chips label,
+  .parts label {
+    position: relative;
+    cursor: pointer;
+  }
+  .chips input,
+  .parts input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chips span {
+    display: block;
+    padding: 0.55rem 1.1rem 0.45rem;
+    border: 1.5px solid #b9c5de;
+    border-radius: 0.5rem;
+  }
+  .chips label:hover span,
+  .parts label:hover {
+    border-color: var(--blue);
+  }
+  .chips :checked + span {
+    border-color: var(--blue);
+    font-weight: 560;
+    color: var(--blue-dark);
+    background: var(--pale);
+  }
+  .chips :focus-visible + span,
+  .parts label:has(:focus-visible) {
+    outline: 3px solid #7fa2f5;
+    outline-offset: 2px;
+  }
+  .hint {
+    margin: -1rem 0 1.5rem;
+    color: var(--soft);
+  }
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 0.75rem;
+  }
+  .parts label {
+    display: grid;
+    grid-template-columns: auto 1fr 1.2rem;
+    gap: 0.9rem;
+    padding: 1rem 1rem 0.85rem;
+    border: 1.5px solid #cfd8ea;
+    border-radius: 0.6rem;
+    line-height: 1.35;
+    color: var(--soft);
+  }
+  .parts strong {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .parts label > :global(svg:first-of-type) {
+    color: var(--blue);
+  }
+  .parts :global(.tick) {
+    visibility: hidden;
+    color: var(--blue);
+  }
+  .parts label:has(:checked) {
+    border-color: var(--blue);
+    background: var(--pale);
+  }
+  .parts label:has(:checked) :global(.tick) {
+    visibility: visible;
+  }
+  .all {
+    margin-top: 1rem;
+    padding: 0.35rem 0;
+    border: 0;
+    font-weight: 600;
+    color: var(--blue);
+    background: none;
+  }
+  .all:hover {
+    text-decoration: underline;
+  }
+  .note {
+    display: block;
+    margin-top: 1.75rem;
+  }
+  .trap {
+    position: absolute;
+    left: -100vw;
+  }
+  .use {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    color: var(--soft);
+  }
+  .failed {
+    margin-top: 1.5rem;
+    padding: 0.9rem 1.1rem 0.8rem;
+    border-left: 4px solid var(--red);
+    background: var(--mist);
+  }
+  .failed a {
+    font-weight: 600;
+  }
+  .move {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+  .done h1 {
+    outline: 0;
+  }
+  .done .lead {
+    margin-block: 1rem 1.75rem;
+  }
+  aside {
+    position: sticky;
+    top: 6.5rem;
+    overflow: hidden;
+    padding: 0 1.75rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: #fff;
+    box-shadow: 0 24px 50px -30px rgb(12 29 69 / 0.4);
+  }
+  .paper {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 -1.75rem 1.5rem;
+    padding: 1rem 1.75rem 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--navy);
+  }
+  .paper span {
+    font-weight: 400;
+    color: #bdcaea;
+  }
+  aside h2 {
+    overflow-wrap: anywhere;
+    font-size: 1.6rem;
+  }
+  aside dl {
+    margin-block: 1.25rem;
+  }
+  aside dl div {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.55rem 0.4rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    color: var(--soft);
+  }
+  dd {
+    font-weight: 600;
+  }
+  aside h3 {
+    font-size: 1.0625rem;
+  }
+  aside li {
+    padding-block: 0.15rem;
+  }
+  .next-up {
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .next-up p {
+    margin-top: 0.25rem;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  @media (max-width: 64rem) {
+    quote-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    aside {
+      position: static;
+    }
+  }
+  @media (max-width: 36rem) {
+    .fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps li {
+      flex-direction: column;
+      gap: 0;
+      font-size: 0.95rem;
+    }
+    .move .next {
+      flex: 1;
+    }
+  }
+</style>

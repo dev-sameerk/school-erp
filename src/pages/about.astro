@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import home from '@/assets/app/home.png';
+import PageHead from '@/components/PageHead.astro';
+import Base from '@/layouts/Base.astro';
+
+const RULES = [
+  ['One screen, one question', 'If a page needs a training video, we make the page again.'],
+  ['The school decides', 'Your fees, your leave rules, your roles. We do not ask you to work like the software.'],
+  ['Nothing disappears', 'A cancelled receipt, an old salary and a student who left all stay in the record.'],
+  ['The owner can check', 'Receipts, salaries and changes carry the name of the person who made them.'],
+];
+---
+
+<Base
+  title="About ScholarEQ"
+  description="Why ScholarEQ exists, and the rules we follow when we build software for schools in India."
+>
+  <PageHead title="A school runs on trust. So should its software.">
+    Parents trust the owner with their children. Owners should be able to trust the numbers in front of
+    them. That is what we work on.
+  </PageHead>
+  <section class="section wrap why">
+    <div class="stack">
+      <h2>Why ScholarEQ</h2>
+      <p>
+        Many owners pay for software and still learn about a problem weeks later. Fees are in one place,
+        attendance in another, and the bus is a phone call.
+      </p>
+      <p>
+        ScholarEQ is one record for the whole school. When a student is admitted, their class, fees,
+        attendance, bus and parents belong together from that day.
+      </p>
+      <p>
+        It is made for how schools here work: April to March, part payments, siblings, class
+        teachers, and trusts with more than one school.
+      </p>
+    </div>
+    <div class="shot">
+      <Image src={home} alt="First page of ScholarEQ with the numbers of the day" width={1400} />
+    </div>
+  </section>
+  <section class="section mist">
+    <div class="wrap">
+      <h2>How we decide what to build</h2>
+      <dl>
+        {
+          RULES.map(([rule, why]) => (
+            <div>
+              <dt>{rule}</dt>
+              <dd>{why}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2.25rem 4rem;
+    margin-top: 2.5rem;
+  }
+  dt {
+    font-size: 1.5rem;
+    font-weight: 620;
+  }
+  @media (max-width: 56rem) {
+    .why {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

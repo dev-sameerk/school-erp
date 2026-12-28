@@ -1,0 +1,107 @@
+---
+import { GROUPS } from '@/data/features';
+interface Props {
+  noAsk?: boolean;
+}
+---
+
+{
+  !Astro.props.noAsk && (
+    <section class="ask">
+      <div class="wrap">
+        <div>
+          <h2>See it with your own school in mind</h2>
+          <p>Tell us how many students and schools you have. You get a written quotation and a demo.</p>
+        </div>
+        <a class="button" href="/quotation">
+          Get a quotation
+        </a>
+      </div>
+    </section>
+  )
+}
+<footer class="dark">
+  <div class="wrap">
+    <div class="us">
+      <p class="logo">ScholarEQ</p>
+      <p>One system for private schools and school groups in India.</p>
+    </div>
+    <nav class="areas" aria-label="Features">
+      <h3>Features</h3>
+      {GROUPS.map((g) => <a href={`/features/${g.key}`}>{g.title}</a>)}
+    </nav>
+    <nav aria-label="Company">
+      <h3>Company</h3>
+      <a href="/for-owners">For owners</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/security">Security</a>
+      <a href="/about">About</a>
+      <a href="/quotation">Get a quotation</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .ask {
+    border-top: 1px solid var(--line);
+    background: var(--pale);
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+  .ask .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem 3rem;
+  }
+  .ask p {
+    max-width: 42rem;
+    margin-top: 0.75rem;
+    color: var(--soft);
+  }
+  footer {
+    padding-block: 4rem;
+  }
+  footer .wrap {
+    display: grid;
+    grid-template-columns: 1.3fr 2fr 1fr;
+    gap: 3rem;
+  }
+  .logo {
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .us p:last-child {
+    max-width: 18rem;
+    color: #bdcaea;
+  }
+  h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.0625rem;
+  }
+  .areas {
+    columns: 2;
+  }
+  .areas h3 {
+    column-span: all;
+  }
+  nav a {
+    display: block;
+    width: fit-content;
+    padding-block: 0.25rem;
+    color: #bdcaea;
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+  @media (max-width: 48rem) {
+    footer .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

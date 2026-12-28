@@ -1,0 +1,121 @@
+---
+import Areas from '@/components/Areas.astro';
+import PageHead from '@/components/PageHead.astro';
+import { FEATURE_COUNT, GROUPS } from '@/data/features';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base
+  title="Features of ScholarEQ: fees, live bus, WhatsApp, AR attendance, exams and more"
+  description="The full list of ScholarEQ features for private schools and school groups in India."
+>
+  <PageHead title="One system instead of nine">
+    {FEATURE_COUNT} features that share the same students, staff and fees. Choose an area to see what it
+    does for you, or find a feature by name.
+  </PageHead>
+  <section class="section wrap"><Areas /></section>
+  <section class="section mist">
+    <feature-search class="wrap">
+      <div class="top">
+        <h2>Find a feature</h2>
+        <label><span class="sr">Search features</span><input type="search" placeholder="Such as receipt, bus or leave" autocomplete="off" /></label>
+      </div>
+      {
+        GROUPS.map((g) => (
+          <section>
+            <h3><a href={`/features/${g.key}`}>{g.title}</a></h3>
+            <ul>
+              {g.items.map((f) => (
+                <li><strong>{f.name}</strong><span>{f.note}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <p class="none" role="status" hidden>Nothing with that name. Ask us, and we will tell you if we can do it.</p>
+    </feature-search>
+  </section>
+</Base>
+
+<script>
+  class FeatureSearch extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('input')!.addEventListener('input', (e) => {
+        const words = (e.target as HTMLInputElement).value.toLowerCase().split(/\s+/).filter(Boolean);
+        let found = 0;
+        for (const group of this.querySelectorAll('section')) {
+          const title = group.querySelector('h3')!.textContent!;
+          let here = 0;
+          for (const li of group.querySelectorAll('li')) {
+            const text = `${title} ${li.textContent}`.toLowerCase();
+            li.hidden = !words.every((w) => text.includes(w));
+            if (!li.hidden) here++;
+          }
+          group.hidden = here === 0;
+          found += here;
+        }
+        this.querySelector<HTMLElement>('.none')!.hidden = found > 0;
+      });
+    }
+  }
+  if (!customElements.get('feature-search')) customElements.define('feature-search', FeatureSearch);
+</script>
+
+<style>
+  feature-search {
+    display: block;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+  }
+  label {
+    flex: 0 1 24rem;
+  }
+  input {
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0.4rem 1rem 0.3rem;
+    border: 1.5px solid #b9c5de;
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+  section section {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1rem 2.5rem;
+    padding-block: 2rem;
+    border-top: 1px solid #cfd8ea;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1.1rem 2.5rem;
+  }
+  li {
+    line-height: 1.4;
+  }
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+  li span {
+    color: var(--soft);
+  }
+  @media (max-width: 56rem) {
+    section section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

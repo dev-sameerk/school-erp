@@ -1,0 +1,451 @@
+---
+/** The streets are real: Indore, drawn from OpenStreetMap data, with the bus on Old A. B. Road. */
+import { Bus } from '@lucide/astro';
+import streets from '@/assets/indore-map.svg?url';
+
+/** Minutes after the bell, and where on the map. The bus waits a minute at each stop. */
+const STOPS = [
+  { name: 'School gate', x: 244.3, y: 593.7, leave: 2 },
+  { name: 'Geeta Bhawan', x: 330.7, y: 479.2, at: 8, leave: 9 },
+  { name: 'Palasia Square', x: 360.0, y: 407.8, at: 14, leave: 15 },
+  { name: 'LIG Square', x: 394.9, y: 302.3, at: 21, leave: 22 },
+  { name: 'Home, Vijay Nagar', x: 486.1, y: 60.5, at: 30 },
+];
+const MESSAGES = [
+  { at: 0, time: '2:10', text: 'Homework: Maths, page 64.' },
+  { at: 2, text: 'Aarohi got on the school bus. The bus has left school.' },
+  { at: 14, text: 'The bus is at Palasia Square. It is on time for your stop.' },
+  { at: 25, text: 'The bus is about 5 minutes away from Vijay Nagar. Please be at the stop.' },
+  { at: 30, text: 'The bus has reached your stop.' },
+];
+const START = 14 * 60 + 35;
+const clock = (m: number) => {
+  const all = START + m;
+  return `${(Math.floor(all / 60) + 11) % 12 + 1}:${String(all % 60).padStart(2, '0')}`;
+};
+const ROAD =
+  'M244.3 593.7L242.6 593.7Q241.0 593.7 240.9 592.0L240.4 565.4Q240.3 558.8 239.1 552.4L239.1 552.4Q237.9 545.9 235.1 539.9L230.7 530.6Q227.8 524.2 232.7 519.3L253.8 498.0Q258.7 493.0 265.6 491.7L323.8 480.5Q330.7 479.2 332.0 472.3L332.1 471.8Q333.4 464.9 336.4 458.6L361.4 404.8Q364.3 398.4 366.6 391.8L384.0 339.7Q386.2 333.1 388.1 326.3L446.2 120.9Q447.5 116.2 449.4 111.8L450.4 109.5Q451.3 107.4 453.0 105.8L453.0 105.8Q454.7 104.2 454.6 101.9L454.5 98.3Q454.3 92.3 456.0 86.6L463.2 61.8Q465.1 55.1 471.9 56.9L486.1 60.5';
+---
+
+<live-route data-start={START}>
+  <div class="map">
+    <img src={streets} alt="" width="720" height="640" loading="lazy" />
+    <svg viewBox="0 0 720 640" role="img" aria-label="Map of Indore with the bus route from school to home, and four stops">
+      <g class="places" aria-hidden="true">
+        <text x="150" y="395">New Palasia</text>
+        <text x="548" y="172">Vijay Nagar</text>
+        <text x="560" y="452">Khajrana</text>
+        <text class="road-name" transform="translate(394 246) rotate(-74)">Old A. B. Road</text>
+      </g>
+      <path class="way casing" d={ROAD}></path>
+      <path class="way" d={ROAD}></path>
+      <path class="way gone" d={ROAD}></path>
+      <g class="stops">
+        {
+          STOPS.map((s, i) => (
+            <g transform={`translate(${s.x} ${s.y})`}>
+              <circle r="7" />
+              {i > 0 && i < STOPS.length - 1 && <text x="16" y="6">{s.name}</text>}
+            </g>
+          ))
+        }
+      </g>
+      <g class="pin" transform={`translate(${STOPS[0].x} ${STOPS[0].y})`}>
+        <path d="M0 0C-7-12-21-19-21-34a21 21 0 1 1 42 0C21-19 7-12 0 0z"></path>
+        <path class="sign" d="M-11-35L0-42 11-35 0-28zM-7-30v6q7 5 14 0v-6"></path>
+        <text x="-30" y="-28" text-anchor="end">School</text>
+      </g>
+      <g class="pin home" transform={`translate(${STOPS[4].x} ${STOPS[4].y})`}>
+        <path d="M0 0C-7-12-21-19-21-34a21 21 0 1 1 42 0C21-19 7-12 0 0z"></path>
+        <path class="sign" d="M-10-34L0-43 10-34M-7-35v10H7v-10"></path>
+        <text x="30" y="-28">Aarohi’s home</text>
+      </g>
+      <g class="bus">
+        <circle class="pulse" r="30"></circle>
+        <g class="body">
+          <rect x="-23" y="-12" width="46" height="24" rx="6"></rect>
+          <path d="M11-8h6q3 0 3 3V5q0 3-3 3h-6z" fill="#16295a"></path>
+          <path d="M-17-8H7M-17 8H7" stroke="#16295a" stroke-width="3" stroke-dasharray="6 3"></path>
+        </g>
+        <g class="tag" transform="translate(-34 0)">
+          <rect x="-74" y="-17" width="74" height="33" rx="8"></rect>
+          <path d="M-1-7l9 7-9 7z"></path>
+          <text x="-37" y="6" text-anchor="middle">28 min</text>
+        </g>
+      </g>
+    </svg>
+    <p class="credit">© <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> contributors</p>
+  </div>
+
+  <div class="trip">
+    <p class="now"><span class="clock">2:35</span> pm</p>
+    <p class="eta" aria-live="off"><strong>30 min</strong> to Aarohi’s stop</p>
+    <ol>
+      {
+        STOPS.map((s) => (
+          <li data-at={s.at ?? 0} data-leave={s.leave ?? 99}>
+            <span>{s.name}</span>
+            <span class="time">{clock(s.at ?? s.leave)}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="phone chat">
+    <p class="who">
+      <span class="badge"><Bus size={18} aria-hidden="true" /></span>
+      <span><strong>Demo Public School</strong><br />WhatsApp</span>
+    </p>
+    <ul>
+      {
+        MESSAGES.map((m) => (
+          <li data-at={m.at}>
+            {m.text} <time>{m.time ?? clock(m.at)} pm</time>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</live-route>
+
+<script>
+  /** Seconds the 30 minutes take, and how long the end stays. */
+  const TRIP = 24;
+  const REST = 4;
+
+  class LiveRoute extends HTMLElement {
+    private frame = 0;
+    private seen?: IntersectionObserver;
+    private last = 0;
+    private minute = 0;
+    private rest = 0;
+
+    connectedCallback() {
+      const $ = <T extends Element>(q: string) => this.querySelector<T>(q)!;
+      const road = $<SVGPathElement>('.gone');
+      const length = road.getTotalLength();
+      const bus = $<SVGGElement>('.bus');
+      const body = $<SVGGElement>('.body');
+      const tag = $<SVGGElement>('.tag');
+      const stops = [...this.querySelectorAll<HTMLLIElement>('.trip li')];
+      const marks = [...this.querySelectorAll<SVGGElement>('.stops > g')];
+      const chat = [...this.querySelectorAll<HTMLLIElement>('.chat li')];
+      road.style.strokeDasharray = `${length}`;
+
+      // Where along the road each stop is.
+      const at = marks.map((m) => {
+        const { e, f } = m.transform.baseVal.consolidate()!.matrix;
+        let best = 0;
+        let near = Infinity;
+        for (let l = 0; l <= length; l += 2) {
+          const p = road.getPointAtLength(l);
+          const d = Math.hypot(p.x - e, p.y - f);
+          if (d < near) [near, best] = [d, l];
+        }
+        return best;
+      });
+      const arrive = stops.map((s) => Number(s.dataset.at));
+      const leave = stops.map((s) => Number(s.dataset.leave));
+      const placeAt = (m: number) => {
+        const i = leave.findLastIndex((t) => m >= t);
+        if (i < 0) return at[0];
+        const part = Math.min(1, (m - leave[i]) / (arrive[i + 1] - leave[i]));
+        // Slow away from a stop and slow into the next one.
+        const eased = part < 0.5 ? 2 * part * part : 1 - (2 - 2 * part) ** 2 / 2;
+        return at[i] + (at[i + 1] - at[i]) * eased;
+      };
+
+      const draw = () => {
+        const m = this.minute;
+        const l = placeAt(m);
+        const p = road.getPointAtLength(l);
+        const a = road.getPointAtLength(Math.max(0, l - 5));
+        const b = road.getPointAtLength(Math.min(length, l + 5));
+        bus.setAttribute('transform', `translate(${p.x} ${p.y})`);
+        body.setAttribute('transform', `rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI})`);
+        road.style.strokeDashoffset = `${length - l}`;
+        const all = Number(this.dataset.start) + Math.floor(m);
+        $('.clock').textContent = `${((Math.floor(all / 60) + 11) % 12) + 1}:${String(all % 60).padStart(2, '0')}`;
+        const left = Math.ceil(30 - m);
+        $('.eta').innerHTML = left > 0 ? `<strong>${left} min</strong> to Aarohi’s stop` : '<strong>Arrived</strong> at Aarohi’s stop';
+        stops.forEach((s, i) => {
+          const there = m >= arrive[i];
+          s.classList.toggle('done', there);
+          s.classList.toggle('here', there && (i === stops.length - 1 || m < arrive[i + 1]));
+          marks[i].classList.toggle('done', there);
+        });
+        chat.forEach((c) => c.classList.toggle('on', m >= Number(c.dataset.at)));
+        tag.querySelector('text')!.textContent = `${left} min`;
+        tag.toggleAttribute('hidden', left <= 0);
+      };
+      const step = (now: number) => {
+        const passed = Math.min(0.1, (now - this.last) / 1000);
+        this.last = now;
+        if (this.minute < 30) this.minute = Math.min(30, this.minute + (passed * 30) / TRIP);
+        else if ((this.rest += passed) > REST) [this.minute, this.rest] = [0, 0];
+        draw();
+        this.frame = requestAnimationFrame(step);
+      };
+      // People who asked their computer for less motion get a still picture of the best moment.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) this.minute = 25;
+      draw();
+      this.seen = new IntersectionObserver(([e]) => {
+        cancelAnimationFrame(this.frame);
+        this.last = performance.now();
+        if (e.isIntersecting && !still) this.frame = requestAnimationFrame(step);
+      }, { threshold: 0.25 });
+      this.seen.observe(this);
+    }
+    disconnectedCallback() {
+      cancelAnimationFrame(this.frame);
+      this.seen?.disconnect();
+    }
+  }
+  if (!customElements.get('live-route')) customElements.define('live-route', LiveRoute);
+</script>
+
+<style>
+  live-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) 18rem;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    align-items: center;
+  }
+  .map {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    color: var(--text);
+    background: #eef0f3;
+  }
+  .map img {
+    width: 100%;
+  }
+  .map svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .map text {
+    font-size: 19px;
+    font-weight: 600;
+    fill: var(--text);
+    stroke: #fff;
+    stroke-width: 5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  .places text {
+    font-size: 18px;
+    font-weight: 500;
+    fill: #67718a;
+  }
+  .places .road-name {
+    font-size: 15px;
+    fill: #7d6426;
+  }
+  .way {
+    fill: none;
+    stroke: #8fb0f6;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .casing {
+    stroke: #fff;
+    stroke-width: 13;
+  }
+  .gone {
+    stroke: var(--blue);
+  }
+  .stops circle {
+    fill: #fff;
+    stroke: #6d86bd;
+    stroke-width: 4;
+  }
+  .stops .done circle {
+    stroke: var(--navy);
+  }
+  .pin path:first-child {
+    fill: var(--navy);
+    stroke: #fff;
+    stroke-width: 2.5;
+  }
+  .home path:first-child {
+    fill: var(--red);
+  }
+  .sign {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .body rect {
+    fill: var(--bus);
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  .tag rect,
+  .tag path {
+    fill: var(--navy);
+  }
+  .map .tag text {
+    font-size: 18px;
+    fill: #fff;
+    stroke: none;
+  }
+  .pulse {
+    fill: var(--blue);
+    animation: pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(0.7);
+      opacity: 0.35;
+    }
+    to {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+  .credit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0.2rem 0.5rem 0.1rem;
+    border-radius: 0.4rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    background: rgb(255 255 255 / 0.88);
+  }
+  .clock {
+    font-size: clamp(3rem, 5vw, 4.25rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .now {
+    font-size: 1.4rem;
+  }
+  .eta {
+    margin-block: 0.35rem 1.5rem;
+    font-size: 1.15rem;
+    color: #bdcaea;
+  }
+  .eta :global(strong) {
+    color: var(--bus);
+  }
+  .trip li {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0 0.5rem 1.75rem;
+    color: #97a8d2;
+    transition: color 0.3s;
+  }
+  .trip li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.85rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid #6b80b8;
+    border-radius: 50%;
+  }
+  .trip li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0.31rem;
+    top: 1.75rem;
+    bottom: -0.7rem;
+    width: 2px;
+    background: #3a5196;
+  }
+  .trip .done {
+    color: #fff;
+  }
+  .trip .done::before {
+    border-color: #6f9bff;
+    background: #6f9bff;
+  }
+  .trip .here {
+    font-weight: 600;
+  }
+  .time {
+    font-variant-numeric: tabular-nums;
+  }
+  .chat {
+    display: flex;
+    flex-direction: column;
+    justify-self: center;
+    height: 34.5rem;
+    color: var(--text);
+    background: #efe9e1;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.1rem 1rem 0.7rem;
+    line-height: 1.25;
+    color: #fff;
+    background: #0b5c50;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    color: var(--navy);
+    background: var(--bus);
+  }
+  .chat ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.9rem 0.75rem;
+  }
+  .chat li {
+    width: 92%;
+    padding: 0.6rem 0.75rem 0.4rem;
+    border-radius: 0 0.6rem 0.6rem;
+    line-height: 1.35;
+    background: #fff;
+    opacity: 0;
+    transform: translateY(0.6rem);
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+  .chat .on {
+    opacity: 1;
+    transform: none;
+  }
+  time {
+    display: block;
+    text-align: right;
+    font-size: 0.875rem;
+    color: #66707f;
+  }
+  @media (max-width: 68rem) {
+    live-route {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+    }
+    .map {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 42rem) {
+    live-route {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

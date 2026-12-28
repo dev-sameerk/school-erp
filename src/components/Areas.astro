@@ -1,0 +1,60 @@
+---
+import { GROUPS } from '@/data/features';
+import { ICONS } from '@/data/icons';
+interface Props {
+  /** Leaves this one out. */
+  except?: string;
+}
+const { except } = Astro.props;
+---
+
+<ul>
+  {
+    GROUPS.filter((g) => g.key !== except).map((g) => {
+      const Icon = ICONS[g.key];
+      return (
+        <li>
+          <a href={`/features/${g.key}`}>
+            <Icon size={26} stroke-width={1.75} aria-hidden="true" />
+            <h3>{g.title}</h3>
+            <p>{g.short}</p>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  li {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  a {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    height: 100%;
+    padding: 1.75rem 1.75rem 1.5rem;
+    text-decoration: none;
+  }
+  a:hover {
+    background: var(--mist);
+  }
+  a:hover h3 {
+    text-decoration: underline;
+  }
+  a :global(svg) {
+    margin-bottom: 0.6rem;
+    color: var(--blue);
+  }
+  p {
+    color: var(--soft);
+  }
+</style>

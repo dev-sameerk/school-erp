@@ -1,0 +1,131 @@
+---
+/** A drawing of the teacher's phone. No photo of a child is used on this website. */
+const SEATS = [
+  ['Aarav', 120, 150, 0.82],
+  ['Diya', 262, 138, 0.82],
+  ['Kabir', 404, 146, 0.82],
+  ['Meera', 546, 140, 0.82],
+  ['Rohan', 176, 268, 1.1],
+  ['Ananya', 336, 256, 1.1],
+  ['Zoya', 500, 266, 1.1],
+] as const;
+---
+
+<ar-view>
+  <svg viewBox="0 0 680 400" role="img" aria-label="Drawing of a phone held up to a class. A name and a tick appear over each child.">
+    <rect width="680" height="400" fill="#13244f"></rect>
+    <rect x="150" y="18" width="380" height="58" rx="4" fill="#1c3370"></rect>
+    {
+      SEATS.map(([name, x, y, s], i) => (
+        <g transform={`translate(${x} ${y})`}>
+          <g transform={`scale(${s})`}>
+            <path d="M-46 74q0-44 46-44t46 44z" fill={i % 2 ? '#4a64ad' : '#3f58a0'} />
+            <circle r="25" cy="4" fill="#8fa4da" />
+            <rect x="-62" y="74" width="124" height="9" rx="2" fill="#2a4180" />
+          </g>
+          <g class="found" style={`--n:${i}`}>
+            <path
+              d={`M${-34 * s} ${-14 * s}v${-14 * s}h${14 * s}M${34 * s} ${-14 * s}v${-14 * s}h${-14 * s}M${-34 * s} ${22 * s}v${14 * s}h${14 * s}M${34 * s} ${22 * s}v${14 * s}h${-14 * s}`}
+              fill="none"
+              stroke="#5fe0a9"
+              stroke-width="3"
+            />
+            <g transform={`translate(0 ${-46 * s})`}>
+              <rect x="-46" y="-17" width="92" height="28" rx="14" fill="#fff" />
+              <path d="M-34-3l4 4 7-8" fill="none" stroke="#0d7a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="-16" y="3">{name}</text>
+            </g>
+          </g>
+        </g>
+      ))
+    }
+  </svg>
+  <div class="result">
+    <p><strong>27 of 28 seen</strong></p>
+    <p>Not seen: Ishaan Mehta</p>
+    <p class="save">Check and save</p>
+  </div>
+</ar-view>
+
+<script>
+  class ArView extends HTMLElement {
+    private seen?: IntersectionObserver;
+    connectedCallback() {
+      this.classList.add('wait');
+      this.seen = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        this.classList.add('run');
+        this.seen?.disconnect();
+      }, { threshold: 0.5 });
+      this.seen.observe(this);
+    }
+    disconnectedCallback() {
+      this.seen?.disconnect();
+    }
+  }
+  if (!customElements.get('ar-view')) customElements.define('ar-view', ArView);
+</script>
+
+<style>
+  ar-view {
+    display: block;
+    overflow: hidden;
+    border: 0.45rem solid #0a1531;
+    border-radius: 1.75rem;
+    background: #fff;
+  }
+  svg {
+    width: 100%;
+  }
+  text {
+    font-size: 17px;
+    font-weight: 600;
+    fill: var(--text);
+  }
+  .wait .found {
+    opacity: 0;
+  }
+  .run .found {
+    animation: found 0.35s ease-out calc(var(--n) * 0.22s + 0.2s) forwards;
+  }
+  .wait .result {
+    opacity: 0;
+  }
+  .run .result {
+    animation: found 0.35s ease-out 2s forwards;
+  }
+  @keyframes found {
+    from {
+      opacity: 0;
+      scale: 0.92;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wait :is(.found, .result),
+    .wait.wait .result {
+      opacity: 1;
+    }
+  }
+  .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    padding: 0.9rem 1.25rem;
+    color: var(--text);
+  }
+  .result p:nth-child(2) {
+    color: var(--red);
+  }
+  .save {
+    margin-left: auto;
+    padding: 0.45rem 1.1rem 0.35rem;
+    border-radius: 0.4rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--green);
+  }
+</style>

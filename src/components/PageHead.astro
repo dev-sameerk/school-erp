@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string;
+}
+---
+
+<section>
+  <div class="wrap">
+    <h1>{Astro.props.title}</h1>
+    <div class="lead"><slot /></div>
+    <slot name="more" />
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--line);
+    background: var(--mist);
+  }
+  h1 {
+    max-width: 52rem;
+    font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+  }
+  .lead {
+    margin-top: 1.25rem;
+  }
+  .lead + :global(*) {
+    margin-top: 2rem;
+  }
+</style>

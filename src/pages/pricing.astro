@@ -1,0 +1,62 @@
+---
+import PageHead from '@/components/PageHead.astro';
+import Questions from '@/components/Questions.astro';
+import Base from '@/layouts/Base.astro';
+
+const DECIDES = [
+  ['How many students you have', 'The biggest part of the price. Parents, teachers and drivers are not counted.'],
+  ['Which parts you use', 'Take fees and attendance now, and add transport or question papers when you need them.'],
+  ['How many schools', 'A trust with several schools gets one quotation, with the price of each school.'],
+];
+---
+
+<Base
+  title="ScholarEQ pricing: how the price for your school is worked out"
+  description="What decides the price of ScholarEQ for your school, and answers to common questions about students, data, devices and renewal."
+>
+  <PageHead title="A price for your school, in writing">
+    A school with 300 students should not pay like a group with 10,000. You get a quotation that names
+    every part, so you can compare it with any other.
+  </PageHead>
+  <section class="section wrap">
+    <h2>What decides the price</h2>
+    <dl class="decides">
+      {
+        DECIDES.map(([what, why]) => (
+          <div>
+            <dt>{what}</dt>
+            <dd>{why}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="buttons"><a class="button" href="/quotation">Get a quotation</a></p>
+  </section>
+  <section class="section mist"><Questions /></section>
+</Base>
+
+<style>
+  .decides {
+    margin-block: 2rem 2.5rem;
+  }
+  .decides div {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 0.25rem 3rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-size: 1.5rem;
+    font-weight: 620;
+    line-height: 1.25;
+  }
+  dd {
+    max-width: 36rem;
+  }
+  @media (max-width: 48rem) {
+    .decides div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

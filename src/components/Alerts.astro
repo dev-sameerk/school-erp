@@ -1,0 +1,217 @@
+---
+import { CheckCheck } from '@lucide/astro';
+
+const ALERTS = [
+  {
+    name: 'Child is absent',
+    when: 'As soon as the class is saved',
+    en: 'Aarohi Sharma, Class 3 A, is marked absent today, 28 December. If this is not right, please reply here.',
+    hi: 'आरोही शर्मा, कक्षा 3 A, आज 28 दिसंबर को अनुपस्थित हैं। अगर यह सही नहीं है, तो कृपया यहाँ जवाब दें।',
+  },
+  {
+    name: 'Fees are due',
+    when: 'Before the date, and again if it passes',
+    en: 'Aarohi’s fees of ₹12,000 are due by 10 January. You can pay now by UPI.',
+    hi: 'आरोही की ₹12,000 फ़ीस 10 जनवरी तक देनी है। आप अभी UPI से भुगतान कर सकते हैं।',
+    button: ['Pay ₹12,000', '₹12,000 का भुगतान करें'],
+  },
+  {
+    name: 'Payment received',
+    when: 'The moment it is paid',
+    en: 'We received ₹12,000 for Aarohi. Receipt 1042. Nothing is left to pay. Thank you.',
+    hi: 'आरोही के लिए ₹12,000 मिल गए। रसीद 1042। अब कुछ बाकी नहीं है। धन्यवाद।',
+    button: ['Open receipt', 'रसीद देखें'],
+  },
+  {
+    name: 'Result is out',
+    when: 'When you publish it',
+    en: 'Aarohi’s half yearly result is ready. She has done very well in Maths.',
+    hi: 'आरोही का अर्धवार्षिक परिणाम आ गया है। गणित में बहुत अच्छा प्रदर्शन रहा है।',
+    button: ['Open report card', 'रिपोर्ट कार्ड देखें'],
+  },
+  {
+    name: 'Notice',
+    when: 'For the school, a class or a section',
+    en: 'Parent teacher meeting for Class 3 on Saturday at 10 am, in the main hall.',
+    hi: 'कक्षा 3 की अभिभावक-शिक्षक बैठक शनिवार सुबह 10 बजे मुख्य हॉल में है।',
+  },
+];
+---
+
+<school-alerts>
+  <div>
+    <fieldset class="kinds">
+      <legend class="sr">Kind of message</legend>
+      {
+        ALERTS.map((a, i) => (
+          <label>
+            <input type="radio" name="alert" value={i} checked={i === 1} />
+            <span class="name">{a.name}</span>
+            <span class="when">{a.when}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+  </div>
+  <div class="stage">
+    <fieldset class="language">
+      <legend class="sr">Language of the message</legend>
+      <label><input type="radio" name="language" value="en" checked /><span>English</span></label>
+      <label><input type="radio" name="language" value="hi" /><span lang="hi">हिन्दी</span></label>
+    </fieldset>
+    <div class="phone" aria-live="polite">
+      <p class="who"><strong>Demo Public School</strong><br />WhatsApp</p>
+      {
+        ALERTS.map((a, i) =>
+          (['en', 'hi'] as const).map((l) => (
+            <div class="message" lang={l} data-for={`${i}-${l}`} hidden={i !== 1 || l !== 'en'}>
+              <div class="bubble">
+                <p>{a[l]}</p>
+                <p class="sent">
+                  9:12 am <CheckCheck size={16} aria-label="Read" />
+                </p>
+                {a.button && <p class="act">{a.button[l === 'en' ? 0 : 1]}</p>}
+              </div>
+            </div>
+          )),
+        )
+      }
+    </div>
+  </div>
+</school-alerts>
+
+<script>
+  class SchoolAlerts extends HTMLElement {
+    connectedCallback() {
+      const value = (name: string) => this.querySelector<HTMLInputElement>(`[name=${name}]:checked`)?.value;
+      this.addEventListener('change', () => {
+        const shown = `${value('alert')}-${value('language')}`;
+        for (const m of this.querySelectorAll<HTMLElement>('.message')) m.hidden = m.dataset.for !== shown;
+      });
+    }
+  }
+  if (!customElements.get('school-alerts')) customElements.define('school-alerts', SchoolAlerts);
+</script>
+
+<style>
+  school-alerts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .kinds label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 1.5rem;
+    padding: 1.15rem 1.25rem 0.95rem;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .kinds label:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+  .kinds label:hover {
+    background: var(--mist);
+  }
+  .kinds label:has(:checked) {
+    background: var(--pale);
+    box-shadow: inset 4px 0 var(--blue);
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid #7fa2f5;
+  }
+  .name {
+    font-size: 1.3rem;
+    font-weight: 580;
+  }
+  .when {
+    color: var(--soft);
+  }
+  .stage {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 2rem 1.25rem;
+    border-radius: 1rem;
+    background: var(--mist);
+  }
+  .language {
+    display: flex;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+  .language span {
+    display: block;
+    padding: 0.35rem 1.1rem 0.25rem;
+    border-radius: 0.35rem;
+    font-weight: 560;
+    cursor: pointer;
+  }
+  .language :checked + span {
+    color: #fff;
+    background: var(--navy);
+  }
+  .phone {
+    height: 24rem;
+    background: #efe9e1;
+  }
+  .who {
+    padding: 1.1rem 1.1rem 0.7rem;
+    line-height: 1.25;
+    color: #fff;
+    background: #0b5c50;
+  }
+  .message {
+    padding: 1rem 0.8rem;
+  }
+  .bubble {
+    padding: 0.8rem 0.9rem 0.4rem;
+    border-radius: 0 0.7rem 0.7rem;
+    line-height: 1.45;
+    background: #fff;
+    animation: arrive 0.3s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.6rem) scale(0.98);
+    }
+  }
+  .sent {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    color: #66707f;
+  }
+  .sent :global(svg) {
+    color: #1b87c9;
+  }
+  .act {
+    margin-top: 0.4rem;
+    padding: 0.55rem 0 0.35rem;
+    border-top: 1px solid #e6e6e6;
+    text-align: center;
+    font-weight: 600;
+    color: #0b5c50;
+  }
+  @media (max-width: 56rem) {
+    school-alerts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 34rem) {
+    .kinds label {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,419 @@
+---
+import { Bus, IndianRupee } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import dues from '@/assets/app/dues-close.png';
+import home from '@/assets/app/home.png';
+import paper from '@/assets/app/paper-close.png';
+import Alerts from '@/components/Alerts.astro';
+import Areas from '@/components/Areas.astro';
+import ArView from '@/components/ArView.astro';
+import LiveRoute from '@/components/LiveRoute.astro';
+import Questions from '@/components/Questions.astro';
+import { FEATURE_COUNT, GROUPS } from '@/data/features';
+import Base from '@/layouts/Base.astro';
+
+const CHANGES = [
+  ['Fees collected', 'You ask, and get a number tomorrow', 'You open your phone and see it'],
+  ['Late fees', 'A list, and someone who has to call', 'A WhatsApp reminder with a UPI link'],
+  ['School bus', 'Parents call the office', 'Parents see the minutes left'],
+  ['Attendance', 'A roll call in every class', 'The phone sees the class, the teacher confirms'],
+  ['Results', 'Weeks of adding up marks', 'Marks once, report cards from there'],
+  ['A changed receipt', 'You may never find out', 'You see who, when and why'],
+];
+const START = [
+  ['We listen', 'Your schools, your fees, your rules, and what does not work today.'],
+  ['You see it', 'A demo on the parts you chose, for you, your principal and your accountant.'],
+  ['We bring your data', 'Students, staff and dues from Excel, checked with your office before the start.'],
+  ['Your team starts', 'Each person learns only their own part.'],
+];
+---
+
+<Base
+  title="ScholarEQ: one system for private schools and school groups in India"
+  description="See fees, attendance, buses, staff and results of all your schools in one place. Live school bus, WhatsApp alerts, AR attendance, online fees and report cards."
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="words">
+        <h1>Your whole school, live in front of you</h1>
+        <p class="lead">
+          ScholarEQ shows owners what came in, who is in class, where the buses are and what needs a
+          decision. For one school, or for all of yours.
+        </p>
+        <div class="buttons">
+          <a class="button" href="/quotation">Get a quotation</a>
+          <a class="button plain" href="#live">See the live bus</a>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="shot">
+          <Image src={home} alt="Owner’s first page: fees received, overdue fees, and students present today" width={1300} loading="eager" fetchpriority="high" />
+        </div>
+        <ul>
+          <li><IndianRupee size={20} aria-hidden="true" /><span><strong>₹40,000 received</strong><br />Class 7 A, by UPI</span></li>
+          <li class="bus"><Bus size={20} aria-hidden="true" /><span><strong>Bus 4 is on time</strong><br />5 minutes to Palasia</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts">
+    <dl class="wrap">
+      <div><dt>{FEATURE_COUNT}</dt><dd>features in {GROUPS.length} areas, in one system</dd></div>
+      <div><dt>1</dt><dd>sign-in for all your schools</dd></div>
+      <div><dt>0</dt><dd>GPS devices to buy for your buses</dd></div>
+      <div><dt>2</dt><dd>languages for parents, English and Hindi</dd></div>
+    </dl>
+  </section>
+
+  <section class="section dark" id="live">
+    <div class="wrap">
+      <div class="head">
+        <h2>School to home, minute by minute</h2>
+        <p class="lead">
+          The bus moves, the time to the stop counts down, and parents get a WhatsApp message at each
+          step. Nobody has to call the school.
+        </p>
+      </div>
+      <LiveRoute />
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap two">
+      <div class="head">
+        <h2>AR attendance. Hold up the phone, the class is marked.</h2>
+        <p class="lead">
+          A name appears over each child. Whoever is missing is listed, and their parents get a message
+          once the teacher confirms.
+        </p>
+        <ul class="ticks">
+          <li>No roll call, so the first lesson starts on time</li>
+          <li>The teacher always has the last word</li>
+          <li>Used only with the consent of parents</li>
+        </ul>
+        <a class="link" href="/features/attendance">More about attendance</a>
+      </div>
+      <ArView />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>WhatsApp messages that send themselves</h2>
+        <p class="lead">
+          In the name of your school, in the language of the parent, only to the family it is about.
+        </p>
+      </div>
+      <Alerts />
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap money">
+      <div class="shot">
+        <Image src={dues} alt="Parents with overdue fees, the day they promised to pay, and the amount" width={1400} />
+      </div>
+      <div class="head">
+        <h2>Fees nobody can quietly change</h2>
+        <p class="lead">
+          Every payment has a receipt. Every receipt has a name. If one is cancelled, you see who did it
+          and the reason they gave.
+        </p>
+        <ul class="ticks">
+          <li>Online payment, cash and cheque in one total</li>
+          <li>What each late parent promised, and for which day</li>
+          <li>Discounts only by the people you choose</li>
+        </ul>
+        <a class="link" href="/features/fees">More about fees</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div class="head">
+        <h2>From question paper to report card</h2>
+        <p class="lead">
+          Teachers choose the chapters and marks, and get a paper with its answers. Marks are entered
+          once. Parents receive a report card with your name on it.
+        </p>
+        <ul class="ticks">
+          <li>Questions from the bank, from your teachers or written with AI</li>
+          <li>Results by class, subject and teacher</li>
+          <li>Report cards on paper and on WhatsApp</li>
+        </ul>
+        <a class="link" href="/features/learning">More about exams and learning</a>
+      </div>
+      <div class="shot">
+        <Image src={paper} alt="A Maths question paper ready to print" width={1075} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark">
+    <div class="wrap">
+      <div class="head"><h2>What changes for you</h2></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Before and with ScholarEQ">
+        <table>
+          <thead>
+            <tr><td></td><th scope="col">Registers and Excel</th><th scope="col">With ScholarEQ</th></tr>
+          </thead>
+          <tbody>
+            {CHANGES.map(([what, before, after]) => (
+              <tr><th scope="row">{what}</th><td data-label="Registers and Excel">{before}</td><td data-label="With ScholarEQ">{after}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>Everything a school runs on</h2>
+        <p class="lead">Take all of it, or start with what you need most.</p>
+      </div>
+      <Areas />
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap">
+      <div class="head"><h2>How we start with your school</h2></div>
+      <ol class="start">
+        {START.map(([title, text]) => (
+          <li><h3>{title}</h3><p>{text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section"><Questions short /></section>
+</Base>
+
+<style>
+  .hero {
+    overflow: hidden;
+    padding-block: clamp(3rem, 5.5vw, 5rem);
+    background: linear-gradient(#fff, var(--pale));
+  }
+  .hero .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .words {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .screen {
+    position: relative;
+    padding-bottom: 2.25rem;
+  }
+  /* The menu on the left is cut off, so the numbers stay readable at this size. */
+  .screen img {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: right top;
+  }
+  .screen .shot {
+    box-shadow: 0 30px 60px -35px rgb(12 29 69 / 0.5);
+  }
+  .screen ul {
+    position: absolute;
+    left: -1.5rem;
+    right: 1.5rem;
+    bottom: 0;
+    display: flex;
+    gap: 0.75rem;
+  }
+  .screen li {
+    display: flex;
+    flex: 1;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.75rem 0.9rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    line-height: 1.3;
+    background: #fff;
+    box-shadow: 0 12px 30px -12px rgb(12 29 69 / 0.35);
+    animation: in 0.45s ease-out 0.5s backwards;
+  }
+  .screen .bus {
+    animation-delay: 1.1s;
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+  .screen li :global(svg) {
+    flex: none;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0.6rem;
+    border-radius: 0.5rem;
+    color: var(--green);
+    background: #e2f4ec;
+  }
+  .screen .bus :global(svg) {
+    color: var(--navy);
+    background: var(--bus);
+  }
+  .facts {
+    border-block: 1px solid var(--line);
+  }
+  .facts dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.5rem 2.5rem;
+    padding-block: 2.25rem 2rem;
+  }
+  .facts div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .facts dt {
+    font-size: 2.9rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--blue);
+  }
+  .facts dd {
+    line-height: 1.35;
+  }
+  .two,
+  .money {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
+  }
+  .money {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  :is(.two, .money) .head {
+    margin: 0;
+  }
+  .ticks {
+    display: grid;
+    gap: 0.6rem;
+    margin-block: 0.5rem;
+  }
+  .ticks li {
+    padding-left: 1.9rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d4fd7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 10.5 4 4 8-9'/%3E%3C/svg%3E") 0 0.25rem / 1.15rem no-repeat;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th,
+  td {
+    padding: 1.1rem 1.5rem 0.9rem 0;
+    border-bottom: 1px solid #2b4180;
+    font-weight: 400;
+    color: #bdcaea;
+  }
+  thead th {
+    font-weight: 600;
+  }
+  tbody th {
+    font-size: 1.25rem;
+    font-weight: 580;
+    color: #fff;
+  }
+  td:last-child {
+    font-size: 1.15rem;
+    font-weight: 560;
+    color: #fff;
+  }
+  .start {
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 2.5rem;
+  }
+  .start li {
+    counter-increment: step;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--blue);
+  }
+  .start h3::before {
+    content: counter(step) '. ';
+  }
+  .start p {
+    margin-top: 0.35rem;
+    color: var(--soft);
+  }
+  @media (max-width: 44rem) {
+    table,
+    tbody,
+    tr,
+    tbody :is(th, td) {
+      display: block;
+      min-width: 0;
+    }
+    thead {
+      display: none;
+    }
+    tr {
+      padding-block: 1.25rem;
+      border-bottom: 1px solid #2b4180;
+    }
+    tbody :is(th, td) {
+      padding: 0.3rem 0;
+      border: 0;
+    }
+    td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: #97a8d2;
+    }
+  }
+  @media (max-width: 56rem) {
+    .two,
+    .money {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .money .head {
+      order: -1;
+    }
+    .hero .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .screen {
+      max-width: 34rem;
+    }
+    .screen ul {
+      left: 0.75rem;
+      right: 0.75rem;
+    }
+  }
+  @media (max-width: 34rem) {
+    .screen {
+      padding: 0;
+    }
+    .screen ul {
+      position: static;
+      flex-direction: column;
+      margin-top: 0.75rem;
+    }
+  }
+</style>

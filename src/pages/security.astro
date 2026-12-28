@@ -1,0 +1,118 @@
+---
+import PageHead from '@/components/PageHead.astro';
+import Base from '@/layouts/Base.astro';
+
+const HOW = [
+  {
+    title: 'Who can see what',
+    items: [
+      'Each role opens only the parts you ticked, and a teacher only their own classes.',
+      'Parents see only the children the school linked to their mobile number.',
+      'Our own team works in a separate app with its own sign-in and a second code.',
+    ],
+  },
+  {
+    title: 'Signing in',
+    items: [
+      'Passwords are stored scrambled (Argon2). Nobody can read them, us included.',
+      'After five wrong tries the account is locked for 15 minutes.',
+      'Office and teacher sign-ins end after seven days.',
+    ],
+  },
+  {
+    title: 'Money and changes',
+    items: [
+      'A receipt cannot be edited. It can be cancelled, with a reason and a name.',
+      'Changes to fees, salaries, students and roles are written in an activity log.',
+      'Nobody can change their own salary, except the owner of the school.',
+    ],
+  },
+  {
+    title: 'Children and cameras',
+    items: [
+      'AR attendance runs only for families who gave their consent. The others are marked by hand.',
+      'It suggests, the teacher decides.',
+      'Families can take their consent back at any time.',
+    ],
+  },
+  {
+    title: 'Children on the bus',
+    items: [
+      'We follow the vehicle, never the child.',
+      'Only parents on that route see the bus, and only during the trip.',
+      'The place of the bus is deleted when the trip ends.',
+    ],
+  },
+];
+const ASK = [
+  'Where is our data kept, and who can open it?',
+  'How often is it backed up, and when was a backup last tried?',
+  'How do we get all our data if we leave?',
+  'What does the contract say about the data of our students?',
+  'Can we test it with our own staff before we decide?',
+];
+---
+
+<Base
+  title="Security: how ScholarEQ protects school records"
+  description="How ScholarEQ controls who sees student, fee and salary records, and what to ask any school software company before you sign."
+>
+  <PageHead title="You are trusting us with children’s records">
+    So here is exactly what the software does to protect them, in words you can check in the demo.
+  </PageHead>
+  <section class="section wrap how">
+    {
+      HOW.map((h) => (
+        <div>
+          <h2>{h.title}</h2>
+          <ul>
+            {h.items.map((i) => (
+              <li>{i}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+  <section class="section dark">
+    <div class="wrap ask">
+      <div class="stack">
+        <h2>Ask these before you sign with anyone</h2>
+        <p class="lead">With us too. Ask for the answers in writing, next to the price.</p>
+      </div>
+      <ul>{ASK.map((a) => <li>{a}</li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .how {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .how h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  }
+  .how li {
+    padding-block: 0.9rem 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+  .ask {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+  }
+  .ask li {
+    padding-block: 1rem 0.8rem;
+    border-top: 1px solid #2b4180;
+    font-size: 1.3rem;
+    line-height: 1.35;
+  }
+  @media (max-width: 48rem) {
+    .ask {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import home from '@/assets/app/home.png';
+import PageHead from '@/components/PageHead.astro';
+import Base from '@/layouts/Base.astro';
+
+const ANSWERS = [
+  {
+    ask: 'How much came in today?',
+    text: 'Cash, UPI, cards and cheques in one total, for any day, class or way of paying. Each receipt says who took the money.',
+    to: ['/features/fees', 'Fees and collections'],
+  },
+  {
+    ask: 'Who still has to pay, and what did they say?',
+    text: 'Every overdue family, since when, and the date they promised. Reminders go out on WhatsApp before you have to ask.',
+    to: ['/features/fees', 'Fees and collections'],
+  },
+  {
+    ask: 'Did somebody change something?',
+    text: 'Cancelled receipts, new discounts, changed salaries and roles. Each with a name, a time and a reason.',
+    to: ['/features/control', 'Owner control'],
+  },
+  {
+    ask: 'Are the children safe on the way?',
+    text: 'All buses on one map, who has boarded, and a trip that ends only when the driver confirms an empty vehicle.',
+    to: ['/features/transport', 'Transport and live bus'],
+  },
+  {
+    ask: 'Which class needs attention?',
+    text: 'Results and attendance by class, subject and teacher, so you can speak to your principal about facts.',
+    to: ['/features/learning', 'Exams and learning'],
+  },
+  {
+    ask: 'What do parents think of us?',
+    text: 'Complaints with an answer time, and the ones nobody has answered yet. You hear about it before it is on the street.',
+    to: ['/features/alerts', 'WhatsApp and parent app'],
+  },
+];
+const TEAM = [
+  ['Your principal', 'sees every class, approves leave and sends notices. Not salaries, unless you allow it.'],
+  ['Your office', 'takes payments and prints receipts. It cannot edit or delete one.'],
+  ['Your teachers', 'mark attendance, give homework and enter marks. Only for their own classes.'],
+  ['Your drivers', 'start the trip and mark who boards. Nothing else.'],
+  ['Parents', 'see their own children, and nobody else’s.'],
+];
+---
+
+<Base
+  title="ScholarEQ for school owners and trusts"
+  description="What owners and trustees of private schools see in ScholarEQ: collections, overdue fees, buses, results and every change, for one school or all of them."
+>
+  <PageHead title="Know your schools without being there">
+    You should not have to call three people to learn how the day went. These are the questions owners
+    ask, and where ScholarEQ answers them.
+  </PageHead>
+
+  <section class="section wrap">
+    <dl>
+      {
+        ANSWERS.map((a) => (
+          <div>
+            <dt>{a.ask}</dt>
+            <dd>
+              <p>{a.text}</p>
+              <a class="link" href={a.to[0]}>{a.to[1]}</a>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap team">
+    <div class="head">
+      <h2>Your team gets its own part, not yours</h2>
+      <p class="lead">This is how it is set on the first day. You can change every role.</p>
+      <ul>
+        {TEAM.map(([who, what]) => <li><strong>{who}</strong> {what}</li>)}
+      </ul>
+      <a class="link" href="/security">How records are protected</a>
+    </div>
+    <div class="shot">
+      <Image src={home} alt="The owner’s first page" width={1300} />
+    </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  dl > div {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 0.75rem clamp(2rem, 6vw, 6rem);
+    padding-block: 2.25rem 2rem;
+    border-top: 1px solid var(--line);
+  }
+  dl > div:first-child {
+    padding-top: 0;
+    border: 0;
+  }
+  dt {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-weight: 550;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  dd p {
+    margin-bottom: 0.6rem;
+    font-size: 1.15rem;
+  }
+  .team {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .team .head {
+    margin: 0;
+  }
+  .team li {
+    padding-block: 0.85rem 0.65rem;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 56rem) {
+    dl > div,
+    .team {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

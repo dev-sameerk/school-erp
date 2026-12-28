@@ -1,0 +1,125 @@
+---
+const LINKS = [
+  ['/features', 'Features'],
+  ['/for-owners', 'For owners'],
+  ['/pricing', 'Pricing'],
+  ['/security', 'Security'],
+  ['/about', 'About'],
+];
+const here = Astro.url.pathname;
+const current = (to: string) => (here.startsWith(to) ? 'page' : undefined);
+---
+
+<header transition:name="header" transition:animate="none">
+  <div class="wrap bar">
+    <a class="logo" href="/">Scholar<span>EQ</span></a>
+    <nav class="wide" aria-label="Main">
+      {LINKS.map(([to, label]) => <a href={to} aria-current={current(to)}>{label}</a>)}
+    </nav>
+    <a class="button ask" href="/quotation">Get a quotation</a>
+    <details class="small">
+      <summary>Menu</summary>
+      <nav aria-label="Main">
+        {LINKS.map(([to, label]) => <a href={to} aria-current={current(to)}>{label}</a>)}
+        <a href="/quotation">Get a quotation</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 4.5rem;
+  }
+  .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--navy);
+  }
+  .logo span {
+    color: var(--blue);
+  }
+  nav a {
+    text-decoration: none;
+  }
+  .wide {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+  .wide a {
+    padding: 0.45rem 0.9rem 0.35rem;
+    border-radius: 0.4rem;
+    font-weight: 500;
+    color: var(--soft);
+  }
+  .wide a:hover {
+    color: var(--text);
+    background: var(--mist);
+  }
+  .wide a[aria-current] {
+    color: var(--blue);
+    background: var(--pale);
+  }
+  .ask {
+    min-height: 2.65rem;
+    padding-inline: 1.15rem;
+  }
+  .small {
+    display: none;
+  }
+  summary {
+    padding: 0.6rem 0.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (max-width: 60rem) {
+    .wide {
+      display: none;
+    }
+    .small {
+      display: block;
+    }
+    .ask {
+      margin-left: auto;
+    }
+    .bar {
+      gap: 1rem;
+    }
+    .small nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      display: grid;
+      padding: 0.5rem var(--gap) 1.5rem;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .small nav a {
+      padding-block: 0.8rem;
+      border-top: 1px solid var(--line);
+      font-size: 1.2rem;
+    }
+    .small nav a:first-child {
+      border: 0;
+    }
+    .small nav a[aria-current] {
+      color: var(--blue);
+    }
+  }
+</style>
