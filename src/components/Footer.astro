@@ -1,20 +1,25 @@
 ---
+import { ArrowRight } from '@lucide/astro';
 import { GROUPS } from '@/data/features';
 interface Props {
   noAsk?: boolean;
 }
+const year = new Date().getFullYear();
 ---
 
 {
   !Astro.props.noAsk && (
     <section class="ask">
-      <div class="wrap">
+      <div class="wrap reveal">
         <div>
           <h2>See it with your own school in mind</h2>
-          <p>Tell us how many students and schools you have. You get a written quotation and a demo.</p>
+          <p>
+            Tell us how many students and schools you have. You get a demo on the parts you chose, and a
+            written quotation with a price for each of them.
+          </p>
         </div>
         <a class="button" href="/quotation">
-          Get a quotation
+          Book a free demo <ArrowRight size={18} stroke-width={2.4} aria-hidden="true" />
         </a>
       </div>
     </section>
@@ -23,7 +28,7 @@ interface Props {
 <footer class="dark">
   <div class="wrap">
     <div class="us">
-      <p class="logo">ScholarEQ</p>
+      <p class="logo">Scholar<span>EQ</span></p>
       <p>One system for private schools and school groups in India.</p>
     </div>
     <nav class="areas" aria-label="Features">
@@ -36,16 +41,19 @@ interface Props {
       <a href="/pricing">Pricing</a>
       <a href="/security">Security</a>
       <a href="/about">About</a>
-      <a href="/quotation">Get a quotation</a>
+      <a href="/quotation">Book a free demo</a>
       <a href="/privacy">Privacy</a>
     </nav>
   </div>
+  <p class="fine wrap">© {year} ScholarEQ. Made for schools in India.</p>
 </footer>
 
 <style>
   .ask {
     border-top: 1px solid var(--line);
-    background: var(--pale);
+    background:
+      radial-gradient(40rem 20rem at 20% 0%, rgb(255 255 255 / 0.7), transparent 70%),
+      var(--pale);
     padding-block: clamp(3rem, 6vw, 5rem);
   }
   .ask .wrap {
@@ -61,7 +69,7 @@ interface Props {
     color: var(--soft);
   }
   footer {
-    padding-block: 4rem;
+    padding-block: 4rem 2rem;
   }
   footer .wrap {
     display: grid;
@@ -73,6 +81,9 @@ interface Props {
     font-size: 1.6rem;
     font-weight: 700;
     letter-spacing: -0.03em;
+  }
+  .logo span {
+    color: #8fb0f6;
   }
   .us p:last-child {
     max-width: 18rem;
@@ -94,10 +105,18 @@ interface Props {
     padding-block: 0.25rem;
     color: #bdcaea;
     text-decoration: none;
+    transition: color var(--quick);
   }
   nav a:hover {
     color: #fff;
     text-decoration: underline;
+  }
+  .fine {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #2b4180;
+    font-size: 0.95rem;
+    color: #97a8d2;
   }
   @media (max-width: 48rem) {
     footer .wrap {

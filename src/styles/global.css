@@ -6,6 +6,7 @@
   --navy-soft: #16295a;
   --blue: #1d4fd7;
   --blue-dark: #173fae;
+  --blue-pale: #5b84ea;
   --mist: #f2f5fb;
   --pale: #e6edfb;
   --bus: #f7b718;
@@ -14,8 +15,26 @@
   --text: #17223f;
   --soft: #55617d;
   --line: #d9e0ee;
+  --line-soft: #e8edf7;
   --gap: clamp(1.25rem, 4vw, 3rem);
   --section: clamp(4rem, 8.5vw, 7.5rem);
+
+  /* One shadow scale, so every raised surface in the product looks related. */
+  --lift-1: 0 1px 2px rgb(12 29 69 / 0.05), 0 2px 5px -3px rgb(12 29 69 / 0.12);
+  --lift-2: 0 2px 4px -2px rgb(12 29 69 / 0.08), 0 10px 22px -14px rgb(12 29 69 / 0.4);
+  --lift-3: 0 4px 8px -4px rgb(12 29 69 / 0.1), 0 20px 40px -24px rgb(12 29 69 / 0.45);
+  --lift-4: 0 30px 60px -35px rgb(12 29 69 / 0.5);
+
+  --round: 0.5rem;
+  --round-lg: 0.9rem;
+  --round-xl: 1.25rem;
+
+  /* Out fast, settle slowly: the feel of every transition on the site. */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --quick: 0.16s;
+  --calm: 0.5s;
+
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h14M11 4l6 6-6 6'/%3E%3C/svg%3E");
 }
 *,
 *::before,
@@ -139,32 +158,97 @@ button {
 .dark .lead {
   color: #bdcaea;
 }
+/* Paragraphs and blocks that need room between them. */
+.stack > * + * {
+  margin-top: 1rem;
+}
+
+/* The small label above a heading that says which part of the product this is. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 620;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.eyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.dark .eyebrow {
+  color: #8fb0f6;
+}
+
 .link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  /* Inside a grid a link would otherwise be stretched the whole column wide,
+     which leaves a wide invisible thing to hover. */
+  width: fit-content;
   font-weight: 600;
   color: var(--blue);
+}
+/* Drawn rather than written, so a screen reader is not read an arrow. */
+.link::after {
+  content: '';
+  width: 0.85em;
+  height: 0.85em;
+  background: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+  transition: transform var(--quick) var(--ease);
 }
 .link:hover {
   color: var(--blue-dark);
 }
+.link:hover::after {
+  transform: translateX(0.2rem);
+}
+.dark .link {
+  color: #8fb0f6;
+}
+.dark .link:hover {
+  color: #fff;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  /* As with a link: a grid would stretch it the whole column wide. */
+  justify-self: start;
   min-height: 3.1rem;
   padding: 0.45rem 1.5rem 0.35rem;
   border: 1.5px solid var(--blue);
-  border-radius: 0.5rem;
+  border-radius: var(--round);
   font-weight: 600;
   text-decoration: none;
   color: #fff;
   background: var(--blue);
-  transition: background 0.15s;
+  box-shadow: var(--lift-1);
+  transition:
+    background var(--quick),
+    border-color var(--quick),
+    box-shadow var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
 }
 .button:hover {
   border-color: var(--blue-dark);
   background: var(--blue-dark);
+  box-shadow: var(--lift-2);
+  transform: translateY(-1px);
+}
+.button:active {
+  box-shadow: var(--lift-1);
+  transform: translateY(0);
 }
 .button.plain {
   border-color: #b9c5de;
@@ -175,24 +259,46 @@ button {
   border-color: var(--text);
   background: #fff;
 }
+.dark .button.plain {
+  border-color: #3a5196;
+  color: #fff;
+  background: transparent;
+}
+.dark .button.plain:hover {
+  border-color: #8fb0f6;
+  background: rgb(255 255 255 / 0.06);
+}
 .buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
-.shot {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: #fff;
-}
+
+/* The two phones that are drawn rather than photographed: the WhatsApp chat in
+   LiveRoute and in Alerts. A screenshot of the app goes in Device instead. */
 .phone {
   overflow: hidden;
   width: min(100%, 18rem);
   border: 0.45rem solid #0a1531;
   border-radius: 2.1rem;
   background: #fff;
+  box-shadow: var(--lift-3);
 }
+
+/* A list of things the reader gets, each with a tick. */
+.ticks {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 0.5rem;
+}
+.ticks li {
+  padding-left: 1.9rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d4fd7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 10.5 4 4 8-9'/%3E%3C/svg%3E") 0 0.25rem / 1.15rem no-repeat;
+}
+.dark .ticks li {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%238fb0f6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 10.5 4 4 8-9'/%3E%3C/svg%3E");
+}
+
 .sr {
   position: absolute;
   width: 1px;
@@ -201,6 +307,38 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/*
+ * Sections arrive as they are scrolled to. The hidden state is behind .motion,
+ * which an inline script in the head adds only when the browser runs scripts and
+ * the reader has not asked for less motion. Without it everything is simply there.
+ */
+.motion .reveal {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity var(--calm) var(--ease),
+    transform var(--calm) var(--ease);
+  transition-delay: calc(var(--i, 0) * 0.07s);
+}
+.motion .reveal.seen {
+  opacity: 1;
+  transform: none;
+}
+/* Cards and rows that should come in one after another. */
+.motion [data-stagger] > * {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease);
+  transition-delay: calc(var(--i, 0) * 0.06s);
+}
+.motion [data-stagger] > *.seen {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

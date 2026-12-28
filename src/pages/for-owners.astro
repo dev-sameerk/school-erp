@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import home from '@/assets/app/home.png';
+import roles from '@/assets/app/roles.png';
+import Frame from '@/components/Frame.astro';
 import PageHead from '@/components/PageHead.astro';
 import Base from '@/layouts/Base.astro';
 
@@ -49,13 +51,17 @@ const TEAM = [
   title="ScholarEQ for school owners and trusts"
   description="What owners and trustees of private schools see in ScholarEQ: collections, overdue fees, buses, results and every change, for one school or all of them."
 >
-  <PageHead title="Know your schools without being there">
+  <PageHead title="Know your schools without being there" eyebrow="For owners and trustees">
     You should not have to call three people to learn how the day went. These are the questions owners
     ask, and where ScholarEQ answers them.
+    <div class="buttons" slot="more">
+      <a class="button" href="/quotation">Book a free demo</a>
+      <a class="button plain" href="/features/control">See the owner’s view</a>
+    </div>
   </PageHead>
 
   <section class="section wrap">
-    <dl>
+    <dl data-stagger>
       {
         ANSWERS.map((a) => (
           <div>
@@ -72,17 +78,41 @@ const TEAM = [
 
   <section class="section mist">
     <div class="wrap team">
-    <div class="head">
-      <h2>Your team gets its own part, not yours</h2>
-      <p class="lead">This is how it is set on the first day. You can change every role.</p>
-      <ul>
-        {TEAM.map(([who, what]) => <li><strong>{who}</strong> {what}</li>)}
-      </ul>
-      <a class="link" href="/security">How records are protected</a>
+      <div class="head reveal">
+        <p class="eyebrow">Who sees what</p>
+        <h2>Your team gets its own part, not yours</h2>
+        <p class="lead">This is how it is set on the first day. You can change every role.</p>
+        <ul>
+          {TEAM.map(([who, what]) => <li><strong>{who}</strong> {what}</li>)}
+        </ul>
+        <a class="link" href="/security">How records are protected</a>
+      </div>
+      <div class="reveal">
+        <Frame where="School setup · Roles">
+          <Image src={roles} alt="What each role may see and change in ScholarEQ" widths={[640, 900, 1300]} sizes="(max-width: 56rem) 92vw, 50vw" />
+        </Frame>
+      </div>
     </div>
-    <div class="shot">
-      <Image src={home} alt="The owner’s first page" width={1300} />
-    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap owner">
+      <div class="reveal">
+        <Frame where="Home · All of today" crop="16 / 11" focus="right top">
+          <Image src={home} alt="The owner’s first page in ScholarEQ with the numbers of the day" widths={[640, 900, 1300]} sizes="(max-width: 56rem) 92vw, 52vw" />
+        </Frame>
+      </div>
+      <div class="head reveal">
+        <p class="eyebrow">Your first page</p>
+        <h2>The day, before anyone tells you about it</h2>
+        <ul class="ticks">
+          <li>Money received today, and what is still overdue</li>
+          <li>Students and staff present, and the classes not marked yet</li>
+          <li>What needs a decision from you, at the top</li>
+          <li>A summary ready to share on WhatsApp when the day closes</li>
+        </ul>
+        <a class="link" href="/features/control">More about owner control</a>
+      </div>
     </div>
   </section>
 </Base>
@@ -109,13 +139,17 @@ const TEAM = [
     margin-bottom: 0.6rem;
     font-size: 1.15rem;
   }
-  .team {
+  .team,
+  .owner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
   }
-  .team .head {
+  .owner {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  :is(.team, .owner) .head {
     margin: 0;
   }
   .team li {
@@ -124,8 +158,12 @@ const TEAM = [
   }
   @media (max-width: 56rem) {
     dl > div,
-    .team {
+    .team,
+    .owner {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .owner .head {
+      order: -1;
     }
   }
 </style>

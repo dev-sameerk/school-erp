@@ -1,4 +1,5 @@
 ---
+import { Search } from '@lucide/astro';
 import Areas from '@/components/Areas.astro';
 import PageHead from '@/components/PageHead.astro';
 import { FEATURE_COUNT, GROUPS } from '@/data/features';
@@ -9,29 +10,46 @@ import Base from '@/layouts/Base.astro';
   title="Features of ScholarEQ: fees, live bus, WhatsApp, AR attendance, exams and more"
   description="The full list of ScholarEQ features for private schools and school groups in India."
 >
-  <PageHead title="One system instead of nine">
+  <PageHead title="One system instead of nine" eyebrow="Features">
     {FEATURE_COUNT} features that share the same students, staff and fees. Choose an area to see what it
     does for you, or find a feature by name.
+    <div class="buttons" slot="more">
+      <a class="button" href="/quotation">Book a free demo</a>
+      <a class="button plain" href="#find">Find a feature</a>
+    </div>
   </PageHead>
+
   <section class="section wrap"><Areas /></section>
-  <section class="section mist">
+
+  <section class="section mist" id="find">
     <feature-search class="wrap">
-      <div class="top">
-        <h2>Find a feature</h2>
-        <label><span class="sr">Search features</span><input type="search" placeholder="Such as receipt, bus or leave" autocomplete="off" /></label>
+      <div class="top reveal">
+        <div>
+          <p class="eyebrow">Every feature</p>
+          <h2>Find a feature by name</h2>
+        </div>
+        <label>
+          <span class="sr">Search features</span>
+          <Search size={19} aria-hidden="true" />
+          <input type="search" placeholder="Such as receipt, bus or leave" autocomplete="off" />
+        </label>
       </div>
-      {
-        GROUPS.map((g) => (
-          <section>
-            <h3><a href={`/features/${g.key}`}>{g.title}</a></h3>
-            <ul>
-              {g.items.map((f) => (
-                <li><strong>{f.name}</strong><span>{f.note}</span></li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+      <p class="count" role="status"></p>
+      {/* Revealed as one block: a filtered list must never leave a row faded out. */}
+      <div class="groups reveal">
+        {
+          GROUPS.map((g) => (
+            <section>
+              <h3><a href={`/features/${g.key}`}>{g.title}</a></h3>
+              <ul>
+                {g.items.map((f) => (
+                  <li><strong>{f.name}</strong><span>{f.note}</span></li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
       <p class="none" role="status" hidden>Nothing with that name. Ask us, and we will tell you if we can do it.</p>
     </feature-search>
   </section>
@@ -40,10 +58,11 @@ import Base from '@/layouts/Base.astro';
 <script>
   class FeatureSearch extends HTMLElement {
     connectedCallback() {
+      const count = this.querySelector<HTMLElement>('.count')!;
       this.querySelector('input')!.addEventListener('input', (e) => {
         const words = (e.target as HTMLInputElement).value.toLowerCase().split(/\s+/).filter(Boolean);
         let found = 0;
-        for (const group of this.querySelectorAll('section')) {
+        for (const group of this.querySelectorAll('.groups section')) {
           const title = group.querySelector('h3')!.textContent!;
           let here = 0;
           for (const li of group.querySelectorAll('li')) {
@@ -51,10 +70,11 @@ import Base from '@/layouts/Base.astro';
             li.hidden = !words.every((w) => text.includes(w));
             if (!li.hidden) here++;
           }
-          group.hidden = here === 0;
+          (group as HTMLElement).hidden = here === 0;
           found += here;
         }
         this.querySelector<HTMLElement>('.none')!.hidden = found > 0;
+        count.textContent = words.length ? `${found} ${found === 1 ? 'feature' : 'features'}` : '';
       });
     }
   }
@@ -68,23 +88,52 @@ import Base from '@/layouts/Base.astro';
   .top {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: end;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-bottom: 2rem;
+    gap: 1.25rem 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .eyebrow {
+    margin-bottom: 0.75rem;
   }
   label {
-    flex: 0 1 24rem;
+    position: relative;
+    flex: 0 1 26rem;
+  }
+  label :global(svg) {
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    translate: 0 -50%;
+    color: var(--soft);
+    pointer-events: none;
   }
   input {
     width: 100%;
     min-height: 3.1rem;
-    padding: 0.4rem 1rem 0.3rem;
+    padding: 0.4rem 1rem 0.3rem 2.9rem;
     border: 1.5px solid #b9c5de;
-    border-radius: 0.5rem;
+    border-radius: var(--round);
     background: #fff;
+    transition:
+      border-color var(--quick),
+      box-shadow var(--quick);
   }
-  section section {
+  input:hover {
+    border-color: #96a7c8;
+  }
+  input:focus-visible {
+    border-color: var(--blue);
+    outline: 0;
+    box-shadow: 0 0 0 3px #cddafb;
+  }
+  .count {
+    min-height: 1.6rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--soft);
+  }
+  .groups > section {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
     gap: 1rem 2.5rem;
@@ -113,8 +162,13 @@ import Base from '@/layouts/Base.astro';
   li span {
     color: var(--soft);
   }
+  .none {
+    padding-top: 2rem;
+    border-top: 1px solid #cfd8ea;
+    color: var(--soft);
+  }
   @media (max-width: 56rem) {
-    section section {
+    .groups > section {
       grid-template-columns: minmax(0, 1fr);
     }
   }

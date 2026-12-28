@@ -1,12 +1,32 @@
 ---
+import { School, FileText, Layers, Users } from '@lucide/astro';
 import PageHead from '@/components/PageHead.astro';
 import Questions from '@/components/Questions.astro';
 import Base from '@/layouts/Base.astro';
 
 const DECIDES = [
-  ['How many students you have', 'The biggest part of the price. Parents, teachers and drivers are not counted.'],
-  ['Which parts you use', 'Take fees and attendance now, and add transport or question papers when you need them.'],
-  ['How many schools', 'A trust with several schools gets one quotation, with the price of each school.'],
+  {
+    what: 'How many students you have',
+    why: 'The biggest part of the price. Parents, teachers and drivers are never counted.',
+    icon: Users,
+  },
+  {
+    what: 'Which parts you use',
+    why: 'Take fees and attendance now, and add transport or question papers when you need them.',
+    icon: Layers,
+  },
+  {
+    what: 'How many schools',
+    why: 'A trust with several schools gets one quotation, with the price of each school on its own line.',
+    icon: School,
+  },
+];
+/** Only what the quotation actually contains. Nothing here is a number we have not sent. */
+const INSIDE = [
+  'A price for each part you chose, so you can drop one and see the difference',
+  'The cost of WhatsApp messages on its own line, because WhatsApp charges for them',
+  'What setting up and bringing your data across costs, once',
+  'What renewal costs next year',
 ];
 ---
 
@@ -14,48 +34,126 @@ const DECIDES = [
   title="ScholarEQ pricing: how the price for your school is worked out"
   description="What decides the price of ScholarEQ for your school, and answers to common questions about students, data, devices and renewal."
 >
-  <PageHead title="A price for your school, in writing">
+  <PageHead title="A price for your school, in writing" eyebrow="Pricing">
     A school with 300 students should not pay like a group with 10,000. You get a quotation that names
     every part, so you can compare it with any other.
+    <div class="buttons" slot="more">
+      <a class="button" href="/quotation">Book a free demo</a>
+      <a class="button plain" href="#questions">Read the questions</a>
+    </div>
   </PageHead>
+
   <section class="section wrap">
-    <h2>What decides the price</h2>
-    <dl class="decides">
+    <div class="head reveal">
+      <p class="eyebrow">Three things</p>
+      <h2>What decides the price</h2>
+    </div>
+    <div class="decides" data-stagger>
       {
-        DECIDES.map(([what, why]) => (
-          <div>
-            <dt>{what}</dt>
-            <dd>{why}</dd>
-          </div>
-        ))
+        DECIDES.map((d) => {
+          const Icon = d.icon;
+          return (
+            <div>
+              <span class="badge"><Icon size={22} stroke-width={1.9} aria-hidden="true" /></span>
+              <h3>{d.what}</h3>
+              <p>{d.why}</p>
+            </div>
+          );
+        })
       }
-    </dl>
-    <p class="buttons"><a class="button" href="/quotation">Get a quotation</a></p>
+    </div>
   </section>
-  <section class="section mist"><Questions /></section>
+
+  <section class="section mist">
+    <div class="wrap inside">
+      <div class="head reveal">
+        <span class="seal" aria-hidden="true"><FileText size={24} stroke-width={1.8} /></span>
+        <p class="eyebrow">What you get</p>
+        <h2>What is inside the quotation</h2>
+        <p class="lead">
+          No price on this page, because we have not met your school yet. What we can promise is what
+          the paper will say.
+        </p>
+        <a class="button" href="/quotation">Book a free demo</a>
+      </div>
+      <ul class="ticks reveal">
+        {INSIDE.map((i) => <li>{i}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section"><Questions /></section>
 </Base>
 
 <style>
   .decides {
-    margin-block: 2rem 2.5rem;
-  }
-  .decides div {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    gap: 0.25rem 3rem;
-    padding-block: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem;
+  }
+  .decides > div {
+    padding: 1.75rem 1.75rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--round-lg);
+    background: #fff;
+    transition:
+      border-color var(--quick),
+      box-shadow 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+  .decides > div:hover {
+    border-color: #b9c9ee;
+    box-shadow: var(--lift-3);
+    transform: translateY(-3px);
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 1rem;
+    border-radius: 0.65rem;
+    color: var(--blue);
+    background: var(--pale);
+  }
+  .decides h3 {
+    font-size: 1.3rem;
+  }
+  .decides p {
+    margin-top: 0.4rem;
+    color: var(--soft);
+  }
+  .inside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .inside .head {
+    margin: 0;
+  }
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--round-lg);
+    color: var(--blue);
+    background: #fff;
+    box-shadow: var(--lift-1);
+  }
+  .inside .ticks {
+    gap: 0;
+    margin: 0;
+  }
+  .inside .ticks li {
+    padding-block: 1rem 0.8rem;
     border-top: 1px solid var(--line);
+    font-size: 1.15rem;
+    background-position: 0 1.25rem;
   }
-  dt {
-    font-size: 1.5rem;
-    font-weight: 620;
-    line-height: 1.25;
-  }
-  dd {
-    max-width: 36rem;
-  }
-  @media (max-width: 48rem) {
-    .decides div {
+  @media (max-width: 56rem) {
+    .inside {
       grid-template-columns: minmax(0, 1fr);
     }
   }

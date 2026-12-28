@@ -1,17 +1,32 @@
 ---
-import { Bus, IndianRupee } from '@lucide/astro';
+import { Bus, IndianRupee, ShieldCheck } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import dues from '@/assets/app/dues-close.png';
 import home from '@/assets/app/home.png';
 import paper from '@/assets/app/paper-close.png';
+import parentHome from '@/assets/app/p-home.png';
 import Alerts from '@/components/Alerts.astro';
 import Areas from '@/components/Areas.astro';
 import ArView from '@/components/ArView.astro';
+import Device from '@/components/Device.astro';
+import Frame from '@/components/Frame.astro';
 import LiveRoute from '@/components/LiveRoute.astro';
 import Questions from '@/components/Questions.astro';
 import { FEATURE_COUNT, GROUPS } from '@/data/features';
 import Base from '@/layouts/Base.astro';
 
+/** Each one is a promise the pages below have to keep. */
+const PROOF = [
+  'No GPS device to buy for a bus',
+  'Your Excel data moves in with you',
+  'Parents read it in English or हिन्दी',
+];
+const FACTS = [
+  [String(FEATURE_COUNT), `features in ${GROUPS.length} areas, in one system`],
+  ['1', 'sign-in for all your schools'],
+  ['0', 'GPS devices to buy for your buses'],
+  ['2', 'languages for parents, English and Hindi'],
+];
 const CHANGES = [
   ['Fees collected', 'You ask, and get a number tomorrow', 'You open your phone and see it'],
   ['Late fees', 'A list, and someone who has to call', 'A WhatsApp reminder with a UPI link'],
@@ -19,6 +34,35 @@ const CHANGES = [
   ['Attendance', 'A roll call in every class', 'The phone sees the class, the teacher confirms'],
   ['Results', 'Weeks of adding up marks', 'Marks once, report cards from there'],
   ['A changed receipt', 'You may never find out', 'You see who, when and why'],
+];
+/** Set this way on the first day. Every one of them can be changed by the owner. */
+const ROLES = [
+  {
+    who: 'Owners and trustees',
+    what: 'Collections, overdue fees, attendance and every change that was made — for one school or for all of them, from a phone.',
+    to: '/for-owners',
+  },
+  {
+    who: 'Principals and the office',
+    what: 'The classes still to be marked, notices, leave and receipts. The office can take a payment, but never quietly edit one.',
+    to: '/features/control',
+  },
+  {
+    who: 'Teachers',
+    what: 'Only their own classes: attendance, homework and marks. No adding up of marks at the end of a term.',
+    to: '/features/attendance',
+  },
+  {
+    who: 'Parents',
+    what: 'Only their own children: the bus, attendance, homework, fees and the receipt — in the language they chose.',
+    to: '/features/alerts',
+  },
+];
+const SAFE = [
+  ['A receipt cannot be edited', 'It can only be cancelled, with a reason and a name you can see.'],
+  ['Every change is written down', 'Fees, salaries, students and roles. The school cannot switch the log off.'],
+  ['Passwords nobody can read', 'Kept scrambled with Argon2, and locked after five wrong tries.'],
+  ['The bus, never the child', 'Only parents on that route, only during the trip. It is deleted when the trip ends.'],
 ];
 const START = [
   ['We listen', 'Your schools, your fees, your rules, and what does not work today.'],
@@ -35,20 +79,31 @@ const START = [
   <section class="hero">
     <div class="wrap">
       <div class="words">
+        <p class="pill">One system for private schools and school groups in India</p>
         <h1>Your whole school, live in front of you</h1>
         <p class="lead">
-          ScholarEQ shows owners what came in, who is in class, where the buses are and what needs a
-          decision. For one school, or for all of yours.
+          ScholarEQ keeps fees, attendance, school buses, staff and exams in one record. So you see
+          what came in, who is in class and where the buses are — without calling three people.
         </p>
         <div class="buttons">
-          <a class="button" href="/quotation">Get a quotation</a>
-          <a class="button plain" href="#live">See the live bus</a>
+          <a class="button" href="/quotation">Book a free demo</a>
+          <a class="button plain" href="/features">Explore features</a>
         </div>
+        <ul class="proof" data-stagger>
+          {PROOF.map((p) => <li>{p}</li>)}
+        </ul>
       </div>
       <div class="screen">
-        <div class="shot">
-          <Image src={home} alt="Owner’s first page: fees received, overdue fees, and students present today" width={1300} loading="eager" fetchpriority="high" />
-        </div>
+        <Frame where="Home · Demo Public School, Indore" crop="5 / 4" focus="right top">
+          <Image
+            src={home}
+            alt="The owner’s first page in ScholarEQ: fees received today, overdue fees, students present and the money received each month"
+            widths={[640, 900, 1300]}
+            sizes="(max-width: 56rem) 92vw, 44vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </Frame>
         <ul>
           <li><IndianRupee size={20} aria-hidden="true" /><span><strong>₹40,000 received</strong><br />Class 7 A, by UPI</span></li>
           <li class="bus"><Bus size={20} aria-hidden="true" /><span><strong>Bus 4 is on time</strong><br />5 minutes to Palasia</span></li>
@@ -58,31 +113,51 @@ const START = [
   </section>
 
   <section class="facts">
-    <dl class="wrap">
-      <div><dt>{FEATURE_COUNT}</dt><dd>features in {GROUPS.length} areas, in one system</dd></div>
-      <div><dt>1</dt><dd>sign-in for all your schools</dd></div>
-      <div><dt>0</dt><dd>GPS devices to buy for your buses</dd></div>
-      <div><dt>2</dt><dd>languages for parents, English and Hindi</dd></div>
+    <dl class="wrap" data-stagger>
+      {
+        FACTS.map(([number, what]) => (
+          <div>
+            <dt data-count={number}>{number}</dt>
+            <dd>{what}</dd>
+          </div>
+        ))
+      }
     </dl>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">The platform</p>
+        <h2>One record instead of nine systems</h2>
+        <p class="lead">
+          Admit a child once, and their class, fees, attendance, bus and parents belong together from
+          that day. Take all of it, or start with what you need most.
+        </p>
+      </div>
+      <Areas />
+    </div>
   </section>
 
   <section class="section dark" id="live">
     <div class="wrap">
-      <div class="head">
+      <div class="head reveal">
+        <p class="eyebrow">Transport</p>
         <h2>School to home, minute by minute</h2>
         <p class="lead">
           The bus moves, the time to the stop counts down, and parents get a WhatsApp message at each
           step. Nobody has to call the school.
         </p>
       </div>
-      <LiveRoute />
+      <div class="reveal"><LiveRoute /></div>
     </div>
   </section>
 
   <section class="section mist">
     <div class="wrap two">
-      <div class="head">
-        <h2>AR attendance. Hold up the phone, the class is marked.</h2>
+      <div class="head reveal">
+        <p class="eyebrow">Attendance</p>
+        <h2>Hold up the phone, the class is marked</h2>
         <p class="lead">
           A name appears over each child. Whoever is missing is listed, and their parents get a message
           once the teacher confirms.
@@ -94,28 +169,37 @@ const START = [
         </ul>
         <a class="link" href="/features/attendance">More about attendance</a>
       </div>
-      <ArView />
+      <div class="reveal"><ArView /></div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="head">
+      <div class="head reveal">
+        <p class="eyebrow">Parents</p>
         <h2>WhatsApp messages that send themselves</h2>
         <p class="lead">
           In the name of your school, in the language of the parent, only to the family it is about.
         </p>
       </div>
-      <Alerts />
+      <div class="reveal"><Alerts /></div>
     </div>
   </section>
 
   <section class="section mist">
     <div class="wrap money">
-      <div class="shot">
-        <Image src={dues} alt="Parents with overdue fees, the day they promised to pay, and the amount" width={1400} />
+      <div class="reveal">
+        <Frame where="Fees · Overdue">
+          <Image
+            src={dues}
+            alt="Parents with overdue fees in ScholarEQ, the day they promised to pay, and the amount"
+            widths={[640, 900, 1300]}
+            sizes="(max-width: 56rem) 92vw, 50vw"
+          />
+        </Frame>
       </div>
-      <div class="head">
+      <div class="head reveal">
+        <p class="eyebrow">Fees</p>
         <h2>Fees nobody can quietly change</h2>
         <p class="lead">
           Every payment has a receipt. Every receipt has a name. If one is cancelled, you see who did it
@@ -133,7 +217,8 @@ const START = [
 
   <section class="section">
     <div class="wrap two">
-      <div class="head">
+      <div class="head reveal">
+        <p class="eyebrow">Exams</p>
         <h2>From question paper to report card</h2>
         <p class="lead">
           Teachers choose the chapters and marks, and get a paper with its answers. Marks are entered
@@ -146,16 +231,59 @@ const START = [
         </ul>
         <a class="link" href="/features/learning">More about exams and learning</a>
       </div>
-      <div class="shot">
-        <Image src={paper} alt="A Maths question paper ready to print" width={1075} />
+      <div class="reveal">
+        <Frame where="Question papers · Maths, Class 7">
+          <Image src={paper} alt="A Maths question paper in ScholarEQ, ready to print" width={1075} />
+        </Frame>
+      </div>
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap people">
+      <div>
+        <div class="head reveal">
+          <p class="eyebrow">Who it is for</p>
+          <h2>Everyone gets their own part, not yours</h2>
+          <p class="lead">
+            One system does not mean one view. Each person opens only what their work needs, and you
+            decide where that line is.
+          </p>
+        </div>
+        <ul class="roles" data-stagger>
+          {
+            ROLES.map((r) => (
+              <li>
+                <a href={r.to}>
+                  <h3>{r.who}</h3>
+                  <p>{r.what}</p>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="held reveal">
+        <Device>
+          <Image
+            src={parentHome}
+            alt="The ScholarEQ parent app: attendance today, where the school bus is, and the fees still to pay"
+            widths={[280, 560]}
+            sizes="17.5rem"
+          />
+        </Device>
+        <p class="caption">What a parent sees. Only their own children, nobody else’s.</p>
       </div>
     </div>
   </section>
 
   <section class="section dark">
     <div class="wrap">
-      <div class="head"><h2>What changes for you</h2></div>
-      <div class="scroll" tabindex="0" role="region" aria-label="Before and with ScholarEQ">
+      <div class="head reveal">
+        <p class="eyebrow">What changes</p>
+        <h2>Registers and Excel, against one system</h2>
+      </div>
+      <div class="scroll reveal" tabindex="0" role="region" aria-label="Before and with ScholarEQ">
         <table>
           <thead>
             <tr><td></td><th scope="col">Registers and Excel</th><th scope="col">With ScholarEQ</th></tr>
@@ -172,22 +300,38 @@ const START = [
 
   <section class="section">
     <div class="wrap">
-      <div class="head">
-        <h2>Everything a school runs on</h2>
-        <p class="lead">Take all of it, or start with what you need most.</p>
+      <div class="head reveal">
+        <p class="eyebrow">How we start</p>
+        <h2>Four steps, and your office keeps working</h2>
+        <p class="lead">
+          Nothing is switched off on day one. We bring your records across and check them with your
+          office before anyone depends on them.
+        </p>
       </div>
-      <Areas />
+      <ol class="start" data-stagger>
+        {START.map(([title, text]) => (
+          <li><span class="step" aria-hidden="true"></span><h3>{title}</h3><p>{text}</p></li>
+        ))}
+      </ol>
     </div>
   </section>
 
   <section class="section mist">
-    <div class="wrap">
-      <div class="head"><h2>How we start with your school</h2></div>
-      <ol class="start">
-        {START.map(([title, text]) => (
-          <li><h3>{title}</h3><p>{text}</p></li>
+    <div class="wrap safe">
+      <div class="head reveal">
+        <span class="seal" aria-hidden="true"><ShieldCheck size={26} stroke-width={1.8} /></span>
+        <p class="eyebrow">Security</p>
+        <h2>You are trusting us with children’s records</h2>
+        <p class="lead">
+          So here is what the software does about it, in words you can check for yourself in the demo.
+        </p>
+        <a class="link" href="/security">How records are protected</a>
+      </div>
+      <dl data-stagger>
+        {SAFE.map(([title, text]) => (
+          <div><dt>{title}</dt><dd>{text}</dd></div>
         ))}
-      </ol>
+      </dl>
     </div>
   </section>
 
@@ -197,8 +341,10 @@ const START = [
 <style>
   .hero {
     overflow: hidden;
-    padding-block: clamp(3rem, 5.5vw, 5rem);
-    background: linear-gradient(#fff, var(--pale));
+    padding-block: clamp(3rem, 5.5vw, 5rem) clamp(3.5rem, 6vw, 5.5rem);
+    background:
+      radial-gradient(60rem 30rem at 85% 0%, rgb(29 79 215 / 0.07), transparent 70%),
+      linear-gradient(#fff, var(--pale));
   }
   .hero .wrap {
     display: grid;
@@ -209,20 +355,41 @@ const START = [
   .words {
     display: grid;
     gap: 1.5rem;
+    /* Transform only: a fade here would hold back the largest paint of the page. */
+    animation: rise 0.7s var(--ease) backwards;
+  }
+  .pill {
+    justify-self: start;
+    padding: 0.4rem 0.9rem 0.3rem;
+    border: 1px solid #c3d2f3;
+    border-radius: 2rem;
+    font-size: 0.95rem;
+    font-weight: 560;
+    line-height: 1.35;
+    color: var(--blue-dark);
+    background: rgb(255 255 255 / 0.75);
+  }
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.6rem;
+    margin-top: -0.25rem;
+    font-size: 1rem;
+    color: var(--soft);
+  }
+  .proof li {
+    padding-left: 1.6rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d4fd7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 10.5 4 4 8-9'/%3E%3C/svg%3E") 0 0.3rem / 1.05rem no-repeat;
   }
   .screen {
     position: relative;
     padding-bottom: 2.25rem;
+    animation: rise 0.8s var(--ease) 0.08s backwards;
   }
-  /* The menu on the left is cut off, so the numbers stay readable at this size. */
-  .screen img {
-    width: 100%;
-    aspect-ratio: 5 / 4;
-    object-fit: cover;
-    object-position: right top;
-  }
-  .screen .shot {
-    box-shadow: 0 30px 60px -35px rgb(12 29 69 / 0.5);
+  @keyframes rise {
+    from {
+      transform: translateY(1.5rem);
+    }
   }
   .screen ul {
     position: absolute;
@@ -239,14 +406,17 @@ const START = [
     align-items: center;
     padding: 0.75rem 0.9rem 0.6rem;
     border: 1px solid var(--line);
-    border-radius: 0.75rem;
+    border-radius: var(--round-lg);
     line-height: 1.3;
     background: #fff;
-    box-shadow: 0 12px 30px -12px rgb(12 29 69 / 0.35);
-    animation: in 0.45s ease-out 0.5s backwards;
+    box-shadow: var(--lift-3);
+    /* `transform` carries the arrival, `translate` the drift. They do not fight. */
+    animation:
+      in 0.5s var(--ease) 0.5s backwards,
+      drift 7s ease-in-out 1.4s infinite;
   }
   .screen .bus {
-    animation-delay: 1.1s;
+    animation-delay: 1.1s, 2.6s;
   }
   @keyframes in {
     from {
@@ -254,12 +424,17 @@ const START = [
       transform: translateY(1rem);
     }
   }
+  @keyframes drift {
+    50% {
+      translate: 0 -0.35rem;
+    }
+  }
   .screen li :global(svg) {
     flex: none;
     width: 2.4rem;
     height: 2.4rem;
     padding: 0.6rem;
-    border-radius: 0.5rem;
+    border-radius: var(--round);
     color: var(--green);
     background: #e2f4ec;
   }
@@ -267,6 +442,7 @@ const START = [
     color: var(--navy);
     background: var(--bus);
   }
+
   .facts {
     border-block: 1px solid var(--line);
   }
@@ -287,10 +463,12 @@ const START = [
     letter-spacing: -0.03em;
     line-height: 1;
     color: var(--blue);
+    font-variant-numeric: tabular-nums;
   }
   .facts dd {
     line-height: 1.35;
   }
+
   .two,
   .money {
     display: grid;
@@ -304,15 +482,58 @@ const START = [
   :is(.two, .money) .head {
     margin: 0;
   }
-  .ticks {
+
+  .people {
     display: grid;
-    gap: 0.6rem;
-    margin-block: 0.5rem;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
   }
-  .ticks li {
-    padding-left: 1.9rem;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d4fd7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 10.5 4 4 8-9'/%3E%3C/svg%3E") 0 0.25rem / 1.15rem no-repeat;
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
   }
+  .roles a {
+    display: block;
+    height: 100%;
+    padding: 1.35rem 1.4rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--round-lg);
+    text-decoration: none;
+    background: #fff;
+    transition:
+      border-color var(--quick),
+      box-shadow 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+  .roles a:hover {
+    border-color: #b9c9ee;
+    box-shadow: var(--lift-2);
+    transform: translateY(-2px);
+  }
+  .roles h3 {
+    margin-bottom: 0.3rem;
+    font-size: 1.15rem;
+  }
+  .roles p {
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  .held {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+  .caption {
+    max-width: 17rem;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--soft);
+  }
+
   .scroll {
     overflow-x: auto;
   }
@@ -342,6 +563,7 @@ const START = [
     font-weight: 560;
     color: #fff;
   }
+
   .start {
     counter-reset: step;
     display: grid;
@@ -350,15 +572,97 @@ const START = [
   }
   .start li {
     counter-increment: step;
-    padding-top: 1.25rem;
-    border-top: 3px solid var(--blue);
+    position: relative;
+    padding-top: 2.75rem;
   }
-  .start h3::before {
-    content: counter(step) '. ';
+  /* The rule that runs out of each step. It stays inside the step, so a row that
+     wraps can never push the page sideways. */
+  .start li::before {
+    content: '';
+    position: absolute;
+    top: 0.9rem;
+    left: 2.4rem;
+    right: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .step {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: #fff;
+    background: var(--blue);
+  }
+  .step::before {
+    content: counter(step);
   }
   .start p {
     margin-top: 0.35rem;
     color: var(--soft);
+  }
+
+  .safe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .safe .head {
+    margin: 0;
+  }
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--round-lg);
+    color: var(--blue);
+    background: #fff;
+    box-shadow: var(--lift-1);
+  }
+  .safe dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+  .safe dt {
+    font-size: 1.15rem;
+    font-weight: 620;
+    line-height: 1.3;
+  }
+  .safe dd {
+    margin-top: 0.3rem;
+    color: var(--soft);
+  }
+
+  @media (max-width: 56rem) {
+    .two,
+    .money,
+    .people,
+    .safe {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .money .head {
+      order: -1;
+    }
+    .hero .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .screen {
+      max-width: 34rem;
+    }
+    .screen ul {
+      left: 0.75rem;
+      right: 0.75rem;
+    }
   }
   @media (max-width: 44rem) {
     table,
@@ -385,25 +689,6 @@ const START = [
       font-size: 0.95rem;
       font-weight: 400;
       color: #97a8d2;
-    }
-  }
-  @media (max-width: 56rem) {
-    .two,
-    .money {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .money .head {
-      order: -1;
-    }
-    .hero .wrap {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .screen {
-      max-width: 34rem;
-    }
-    .screen ul {
-      left: 0.75rem;
-      right: 0.75rem;
     }
   }
   @media (max-width: 34rem) {

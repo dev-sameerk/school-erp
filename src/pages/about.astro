@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import home from '@/assets/app/home.png';
+import Frame from '@/components/Frame.astro';
 import PageHead from '@/components/PageHead.astro';
 import Base from '@/layouts/Base.astro';
 
@@ -16,13 +17,15 @@ const RULES = [
   title="About ScholarEQ"
   description="Why ScholarEQ exists, and the rules we follow when we build software for schools in India."
 >
-  <PageHead title="A school runs on trust. So should its software.">
+  <PageHead title="A school runs on trust. So should its software." eyebrow="About us">
     Parents trust the owner with their children. Owners should be able to trust the numbers in front of
     them. That is what we work on.
   </PageHead>
+
   <section class="section wrap why">
-    <div class="stack">
-      <h2>Why ScholarEQ</h2>
+    <div class="stack reveal">
+      <p class="eyebrow">Why ScholarEQ</p>
+      <h2>One record, not nine that disagree</h2>
       <p>
         Many owners pay for software and still learn about a problem weeks later. Fees are in one place,
         attendance in another, and the bus is a phone call.
@@ -36,14 +39,20 @@ const RULES = [
         teachers, and trusts with more than one school.
       </p>
     </div>
-    <div class="shot">
-      <Image src={home} alt="First page of ScholarEQ with the numbers of the day" width={1400} />
+    <div class="reveal">
+      <Frame where="Home · Demo Public School" crop="16 / 11" focus="right top">
+        <Image src={home} alt="First page of ScholarEQ with the numbers of the day" widths={[640, 900, 1300]} sizes="(max-width: 56rem) 92vw, 52vw" />
+      </Frame>
     </div>
   </section>
+
   <section class="section mist">
     <div class="wrap">
-      <h2>How we decide what to build</h2>
-      <dl>
+      <div class="head reveal">
+        <p class="eyebrow">How we work</p>
+        <h2>How we decide what to build</h2>
+      </div>
+      <dl data-stagger>
         {
           RULES.map(([rule, why]) => (
             <div>
@@ -64,15 +73,38 @@ const RULES = [
     gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
   }
+  .why h2 {
+    margin-top: 0.75rem;
+  }
+  .why p:not(.eyebrow) {
+    color: var(--soft);
+  }
   dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: 2.25rem 4rem;
-    margin-top: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+  }
+  dl > div {
+    padding: 1.6rem 1.6rem 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--round-lg);
+    background: #fff;
+    transition:
+      border-color var(--quick),
+      box-shadow 0.25s var(--ease);
+  }
+  dl > div:hover {
+    border-color: #b9c9ee;
+    box-shadow: var(--lift-2);
   }
   dt {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-weight: 620;
+    line-height: 1.25;
+  }
+  dd {
+    margin-top: 0.4rem;
+    color: var(--soft);
   }
   @media (max-width: 56rem) {
     .why {

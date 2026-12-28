@@ -1,0 +1,47 @@
+---
+/** A screenshot of the parent app, in a phone. */
+interface Props {
+  /** Cuts the picture to this shape. The parent app is tall, so most uses want one. */
+  crop?: string;
+  class?: string;
+}
+const { crop, class: extra } = Astro.props;
+---
+
+<div class:list={['device', extra]} style={crop && `--crop:${crop}`}>
+  <span class="notch" aria-hidden="true"></span>
+  <slot />
+</div>
+
+<style>
+  .device {
+    position: relative;
+    overflow: hidden;
+    width: min(100%, 17.5rem);
+    padding: 0.5rem;
+    border-radius: 2.4rem;
+    background: linear-gradient(160deg, #22325c, #0a1531 45%);
+    box-shadow:
+      var(--lift-4),
+      inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .notch {
+    position: absolute;
+    z-index: 1;
+    top: 0.95rem;
+    left: 50%;
+    width: 4.5rem;
+    height: 0.4rem;
+    border-radius: 0.4rem;
+    translate: -50% 0;
+    background: #0a1531;
+  }
+  .device :global(img) {
+    width: 100%;
+    aspect-ratio: var(--crop, auto);
+    object-fit: cover;
+    object-position: top;
+    border-radius: 2rem;
+    background: #fff;
+  }
+</style>

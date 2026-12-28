@@ -1,5 +1,5 @@
 ---
-import { Check } from '@lucide/astro';
+import { Check, CheckCheck, Lock } from '@lucide/astro';
 import { API_URL, CONTACT } from '@/config';
 import { GROUPS } from '@/data/features';
 import { ICONS } from '@/data/icons';
@@ -12,13 +12,18 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
 ---
 
 <Base
-  title="Get a quotation from ScholarEQ"
-  description="Tell ScholarEQ about your school in three short steps and get a written quotation and a demo."
+  title="Book a free demo of ScholarEQ"
+  description="Tell ScholarEQ about your school in three short steps. You get a demo on the parts you choose and a written quotation with a price for each."
   noAsk
 >
   <quote-form class="wrap" data-api={API_URL} data-whatsapp={CONTACT.whatsapp} data-email={CONTACT.email}>
     <form novalidate>
-      <h1>Get a quotation</h1>
+      <p class="eyebrow">Three short steps</p>
+      <h1>Book a free demo</h1>
+      <p class="opening">
+        We show you only the parts you choose, on your own school’s numbers where we can. Afterwards you
+        get a written quotation with a price for each part.
+      </p>
       <ol class="steps">
         {STEPS.map((s, i) => <li aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span>{s}</li>)}
       </ol>
@@ -104,8 +109,14 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
     </form>
 
     <section class="done" hidden>
+      <span class="sealed" aria-hidden="true"><CheckCheck size={30} stroke-width={2.2} /></span>
       <h1 tabindex="-1">We have your request</h1>
       <p class="lead"></p>
+      <ol class="next-steps">
+        <li>We call you and ask about your fees, your rules and what does not work today.</li>
+        <li>You see a demo of the parts you chose, with your principal and your accountant.</li>
+        <li>You get the quotation in writing, with a price for each part.</li>
+      </ol>
       <a class="button plain" href="/features">See all features</a>
     </section>
 
@@ -123,6 +134,10 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
       <div class="next-up">
         <h3>What happens next</h3>
         <p>We call you, show you the parts you chose, and send a written quotation with a price for each.</p>
+        <p class="kept">
+          <Lock size={15} stroke-width={2.2} aria-hidden="true" />
+          Only our own team sees this. <a href="/privacy">Privacy</a>
+        </p>
       </div>
     </aside>
   </quote-form>
@@ -338,29 +353,76 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
   h1 {
     font-size: clamp(2.2rem, 4vw, 3.2rem);
   }
+  form > .eyebrow {
+    margin-bottom: 0.85rem;
+  }
+  .opening {
+    max-width: 38rem;
+    margin-top: 1rem;
+    color: var(--soft);
+  }
   form h2 {
     margin-bottom: 1.5rem;
     font-size: 1.6rem;
     outline: 0;
   }
+  form [data-step] {
+    animation: step 0.3s var(--ease);
+  }
+  @keyframes step {
+    from {
+      opacity: 0;
+      transform: translateY(0.6rem);
+    }
+  }
   .steps {
     display: flex;
     gap: 0.75rem;
-    margin-block: 1.75rem 2.75rem;
+    margin-block: 2rem 2.75rem;
   }
   .steps li {
     display: flex;
     flex: 1;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding-top: 0.75rem;
+    align-items: center;
+    gap: 0.6rem;
+    padding-top: 0.85rem;
     border-top: 3px solid var(--line);
     line-height: 1.3;
     color: var(--soft);
+    transition:
+      border-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .steps span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--soft);
+    background: var(--mist);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition:
+      color 0.3s,
+      background 0.3s;
   }
   .steps .past,
   .steps [aria-current] {
     border-color: var(--blue);
+  }
+  .steps :is(.past, [aria-current]) span {
+    color: #fff;
+    background: var(--blue);
+    box-shadow: none;
+  }
+  .steps .past span {
+    font-size: 0;
+    background: var(--blue)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 10.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E")
+      center / 0.95rem no-repeat;
   }
   .steps [aria-current] {
     font-weight: 600;
@@ -531,6 +593,19 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
     border-radius: 0.6rem;
     line-height: 1.35;
     color: var(--soft);
+    background: #fff;
+    transition:
+      border-color var(--quick),
+      background var(--quick),
+      box-shadow var(--quick) var(--ease);
+  }
+  .parts label:hover {
+    box-shadow: var(--lift-1);
+  }
+  .chips span {
+    transition:
+      border-color var(--quick),
+      background var(--quick);
   }
   .parts strong {
     display: block;
@@ -577,23 +652,93 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
   }
   .failed {
     margin-top: 1.5rem;
-    padding: 0.9rem 1.1rem 0.8rem;
+    padding: 1rem 1.2rem 0.85rem;
+    border: 1px solid #e8c3c0;
     border-left: 4px solid var(--red);
-    background: var(--mist);
+    border-radius: 0 var(--round) var(--round) 0;
+    background: #fdf5f4;
+    animation: step 0.25s var(--ease);
   }
   .failed a {
+    display: inline-block;
+    margin-top: 0.4rem;
     font-weight: 600;
+    color: var(--blue);
   }
   .move {
     display: flex;
     gap: 0.75rem;
     margin-top: 2.25rem;
   }
+  /* The button keeps its own label while sending, so the wait sits beside it. */
+  .move .next:disabled {
+    padding-right: 2.9rem;
+    cursor: progress;
+  }
+  .move .next:disabled::after {
+    content: '';
+    position: absolute;
+    right: 1.2rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 2px solid rgb(255 255 255 / 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .move .next {
+    position: relative;
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  .done {
+    max-width: 38rem;
+    animation: step 0.35s var(--ease);
+  }
+  .sealed {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    color: var(--green);
+    background: #e2f4ec;
+  }
   .done h1 {
     outline: 0;
   }
   .done .lead {
     margin-block: 1rem 1.75rem;
+  }
+  .next-steps {
+    counter-reset: next;
+    margin-bottom: 2rem;
+  }
+  .next-steps li {
+    counter-increment: next;
+    display: grid;
+    grid-template-columns: 1.7rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.9rem 0.7rem;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+  }
+  .next-steps li::before {
+    content: counter(next);
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--blue);
+    background: var(--pale);
   }
   aside {
     position: sticky;
@@ -652,6 +797,22 @@ const STEPS = ['Your school', 'What you need', 'Where to reach you'];
     margin-top: 0.25rem;
     line-height: 1.45;
     color: var(--soft);
+  }
+  .next-up .kept {
+    display: flex;
+    align-items: start;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+    font-size: 0.95rem;
+  }
+  .kept :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--green);
+  }
+  .kept a {
+    font-weight: 600;
+    color: var(--blue);
   }
   @media (max-width: 64rem) {
     quote-form {

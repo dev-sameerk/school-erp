@@ -3,8 +3,8 @@ import PageHead from '@/components/PageHead.astro';
 import Base from '@/layouts/Base.astro';
 ---
 
-<Base title="Privacy on this website" description="What happens with the details you write on the ScholarEQ website.">
-  <PageHead title="Privacy on this website">What happens with what you write here.</PageHead>
+<Base title="Privacy on this website" description="What happens with the details you write on the ScholarEQ website." noAsk>
+  <PageHead title="Privacy on this website" eyebrow="Privacy">What happens with what you write here.</PageHead>
   <div class="section wrap stack text">
     <p>
       When you ask for a quotation, we save what you write in the form: your name, phone, email, school and
@@ -16,11 +16,17 @@ import Base from '@/layouts/Base.astro';
     </p>
     <p>This website has no advertising and does not follow you to other websites.</p>
     <p>The records of schools that use ScholarEQ are covered by the agreement with each school.</p>
+    <p class="more"><a class="link" href="/security">How school records are protected</a></p>
   </div>
 </Base>
 
 <style>
   .text p {
     max-width: 40rem;
+    font-size: 1.15rem;
+    color: var(--soft);
+  }
+  .more {
+    margin-top: 1.75rem;
   }
 </style>

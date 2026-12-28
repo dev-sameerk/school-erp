@@ -1,10 +1,12 @@
 ---
+import { Bus, Eye, KeyRound, ReceiptText, ScanFace } from '@lucide/astro';
 import PageHead from '@/components/PageHead.astro';
 import Base from '@/layouts/Base.astro';
 
 const HOW = [
   {
     title: 'Who can see what',
+    icon: Eye,
     items: [
       'Each role opens only the parts you ticked, and a teacher only their own classes.',
       'Parents see only the children the school linked to their mobile number.',
@@ -13,6 +15,7 @@ const HOW = [
   },
   {
     title: 'Signing in',
+    icon: KeyRound,
     items: [
       'Passwords are stored scrambled (Argon2). Nobody can read them, us included.',
       'After five wrong tries the account is locked for 15 minutes.',
@@ -21,6 +24,7 @@ const HOW = [
   },
   {
     title: 'Money and changes',
+    icon: ReceiptText,
     items: [
       'A receipt cannot be edited. It can be cancelled, with a reason and a name.',
       'Changes to fees, salaries, students and roles are written in an activity log.',
@@ -29,6 +33,7 @@ const HOW = [
   },
   {
     title: 'Children and cameras',
+    icon: ScanFace,
     items: [
       'AR attendance runs only for families who gave their consent. The others are marked by hand.',
       'It suggests, the teacher decides.',
@@ -37,6 +42,7 @@ const HOW = [
   },
   {
     title: 'Children on the bus',
+    icon: Bus,
     items: [
       'We follow the vehicle, never the child.',
       'Only parents on that route see the bus, and only during the trip.',
@@ -57,30 +63,42 @@ const ASK = [
   title="Security: how ScholarEQ protects school records"
   description="How ScholarEQ controls who sees student, fee and salary records, and what to ask any school software company before you sign."
 >
-  <PageHead title="You are trusting us with children’s records">
+  <PageHead title="You are trusting us with children’s records" eyebrow="Security">
     So here is exactly what the software does to protect them, in words you can check in the demo.
+    <div class="buttons" slot="more">
+      <a class="button" href="/quotation">Book a free demo</a>
+      <a class="button plain" href="#ask">What to ask us</a>
+    </div>
   </PageHead>
-  <section class="section wrap how">
-    {
-      HOW.map((h) => (
-        <div>
-          <h2>{h.title}</h2>
-          <ul>
-            {h.items.map((i) => (
-              <li>{i}</li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
+
+  <section class="section wrap">
+    <div class="how" data-stagger>
+      {
+        HOW.map((h) => {
+          const Icon = h.icon;
+          return (
+            <div>
+              <span class="badge"><Icon size={22} stroke-width={1.9} aria-hidden="true" /></span>
+              <h2>{h.title}</h2>
+              <ul>
+                {h.items.map((i) => <li>{i}</li>)}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </div>
   </section>
-  <section class="section dark">
+
+  <section class="section dark" id="ask">
     <div class="wrap ask">
-      <div class="stack">
-        <h2>Ask these before you sign with anyone</h2>
-        <p class="lead">With us too. Ask for the answers in writing, next to the price.</p>
+      <div class="head reveal">
+        <p class="eyebrow">Before you sign</p>
+        <h2>Ask these of anyone, including us</h2>
+        <p class="lead">Ask for the answers in writing, next to the price. A company that will not put them in writing has told you something.</p>
+        <a class="button plain" href="/quotation">Ask us these questions</a>
       </div>
-      <ul>{ASK.map((a) => <li>{a}</li>)}</ul>
+      <ol data-stagger>{ASK.map((a) => <li>{a}</li>)}</ol>
     </div>
   </section>
 </Base>
@@ -88,27 +106,68 @@ const ASK = [
 <style>
   .how {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: clamp(2.5rem, 6vw, 4.5rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.25rem;
+  }
+  .how > div {
+    padding: 1.75rem 1.75rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--round-lg);
+    background: #fff;
+    transition:
+      border-color var(--quick),
+      box-shadow 0.25s var(--ease);
+  }
+  .how > div:hover {
+    border-color: #b9c9ee;
+    box-shadow: var(--lift-2);
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 1rem;
+    border-radius: 0.65rem;
+    color: var(--blue);
+    background: var(--pale);
   }
   .how h2 {
-    margin-bottom: 1rem;
-    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
   }
   .how li {
-    padding-block: 0.9rem 0.7rem;
-    border-top: 1px solid var(--line);
+    padding-block: 0.8rem 0.6rem;
+    border-top: 1px solid var(--line-soft);
+    color: var(--soft);
   }
   .ask {
     display: grid;
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: 1fr 1.2fr;
     gap: 2rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .ask .head {
+    margin: 0;
+  }
+  .ask ol {
+    counter-reset: q;
   }
   .ask li {
+    counter-increment: q;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.75rem;
     padding-block: 1rem 0.8rem;
     border-top: 1px solid #2b4180;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     line-height: 1.35;
+  }
+  .ask li::before {
+    content: counter(q);
+    font-size: 1rem;
+    font-weight: 650;
+    color: #8fb0f6;
   }
   @media (max-width: 48rem) {
     .ask {

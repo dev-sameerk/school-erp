@@ -1,12 +1,16 @@
 ---
 interface Props {
   title: string;
+  /** The small label above the headline. */
+  eyebrow?: string;
 }
+const { title, eyebrow } = Astro.props;
 ---
 
 <section>
   <div class="wrap">
-    <h1>{Astro.props.title}</h1>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
     <div class="lead"><slot /></div>
     <slot name="more" />
   </div>
@@ -16,7 +20,20 @@ interface Props {
   section {
     padding-block: clamp(3rem, 6vw, 5rem);
     border-bottom: 1px solid var(--line);
-    background: var(--mist);
+    background:
+      radial-gradient(55rem 26rem at 80% 0%, rgb(29 79 215 / 0.06), transparent 70%),
+      linear-gradient(#fff, var(--mist));
+  }
+  .wrap {
+    animation: rise 0.6s var(--ease) backwards;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(1rem);
+    }
+  }
+  .eyebrow {
+    margin-bottom: 1rem;
   }
   h1 {
     max-width: 52rem;

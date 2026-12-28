@@ -1,10 +1,16 @@
 ---
 import PageHead from '@/components/PageHead.astro';
+import Areas from '@/components/Areas.astro';
 import Base from '@/layouts/Base.astro';
 ---
 
 <Base title="Page not found" description="This page does not exist.">
-  <PageHead title="This page does not exist">
-    The address may have changed. <a href="/">Go to the first page</a> or <a href="/features">see all features</a>.
+  <PageHead title="This page does not exist" eyebrow="404">
+    The address may have changed. Here is everything the website has, in nine areas.
+    <div class="buttons" slot="more">
+      <a class="button" href="/">Go to the first page</a>
+      <a class="button plain" href="/features">See all features</a>
+    </div>
   </PageHead>
+  <section class="section wrap"><Areas /></section>
 </Base>

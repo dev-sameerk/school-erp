@@ -1,8 +1,12 @@
 ---
+import { ArrowRight, Check } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import attendance from '@/assets/app/attendance.png';
 import dues from '@/assets/app/dues.png';
 import home from '@/assets/app/home.png';
+import parentBus from '@/assets/app/p-bus.png';
+import parentHome from '@/assets/app/p-home.png';
+import parentHomework from '@/assets/app/p-homework.png';
 import paper from '@/assets/app/paper.png';
 import payments from '@/assets/app/payments.png';
 import roles from '@/assets/app/roles.png';
@@ -12,123 +16,484 @@ import transport from '@/assets/app/transport.png';
 import Alerts from '@/components/Alerts.astro';
 import Areas from '@/components/Areas.astro';
 import ArView from '@/components/ArView.astro';
+import Device from '@/components/Device.astro';
+import Frame from '@/components/Frame.astro';
 import LiveRoute from '@/components/LiveRoute.astro';
-import PageHead from '@/components/PageHead.astro';
+import { EXTRAS } from '@/data/area-extras';
 import { GROUPS } from '@/data/features';
+import { ICONS } from '@/data/icons';
 import Base from '@/layouts/Base.astro';
 
 export const getStaticPaths = () =>
   GROUPS.map((group) => ({ params: { area: group.key }, props: { group } }));
 const { group: g } = Astro.props;
+const x = EXTRAS[g.key];
+const Icon = ICONS[g.key];
 
-const PICTURES: Record<string, { image: ImageMetadata; alt: string }[]> = {
+/** Real screens of the school app, with the place in the app they were taken from. */
+const SHOTS: Record<string, { image: ImageMetadata; alt: string; where: string }[]> = {
   fees: [
-    { image: dues, alt: 'Overdue fees with the parent, the promise and the date' },
-    { image: payments, alt: 'All payments, with totals for cash, UPI and cheque' },
+    { image: dues, where: 'Fees · Overdue', alt: 'Overdue fees in ScholarEQ, with the parent, the promise and the date' },
+    { image: payments, where: 'Fees · Payments', alt: 'All payments of a day in ScholarEQ, with totals for cash, UPI and cheque' },
   ],
-  transport: [{ image: transport, alt: 'A route with its vehicle, driver, stops and children' }],
-  attendance: [{ image: attendance, alt: 'Attendance of all classes today' }],
-  learning: [{ image: paper, alt: 'A question paper ready to print' }],
-  staff: [{ image: salaries, alt: 'Salaries of one month, paid and still to pay' }],
-  students: [{ image: studentFees, alt: 'The record of one student' }],
+  transport: [
+    { image: transport, where: 'Transport · Morning route 1', alt: 'A bus route in ScholarEQ with its vehicle, driver, stops and the children at each stop' },
+  ],
+  attendance: [
+    { image: attendance, where: 'Attendance · Today', alt: 'Attendance of all classes today in ScholarEQ, and the classes still to be marked' },
+  ],
+  learning: [
+    { image: paper, where: 'Question papers · Maths', alt: 'A Maths question paper in ScholarEQ, ready to print' },
+  ],
+  staff: [
+    { image: salaries, where: 'Salaries · One month', alt: 'Salaries of one month in ScholarEQ, paid and still to pay' },
+  ],
+  students: [
+    { image: studentFees, where: 'Students · One child', alt: 'The record of one student in ScholarEQ, with fees and receipts' },
+  ],
   control: [
-    { image: home, alt: 'The numbers of the day' },
-    { image: roles, alt: 'What each role may do' },
+    { image: home, where: 'Home · Demo Public School', alt: 'The owner’s first page in ScholarEQ with the numbers of the day' },
+    { image: roles, where: 'School setup · Roles', alt: 'What each role may see and change in ScholarEQ' },
   ],
 };
-const pictures = PICTURES[g.key] ?? [];
+
+/** The same product, from the parent's side. Only where it says something the school screens cannot. */
+const PARENT: Record<string, { title: string; text: string; shots: { image: ImageMetadata; alt: string }[] }> = {
+  transport: {
+    title: 'What the parent opens instead of calling you',
+    text: 'The same trip, from the other side: whether their child has boarded, where the bus is now, and how long it is to their own stop. Nothing about any other child, and nothing at all once the trip has ended.',
+    shots: [{ image: parentBus, alt: 'The ScholarEQ parent app showing the school bus on a map and the minutes to the stop' }],
+  },
+  alerts: {
+    title: 'And when a message is not enough, the app has the rest',
+    text: 'Every child of a family sits under one mobile number. Attendance, homework, fees and receipts are there to look up at any time, in the same language as the messages.',
+    shots: [
+      { image: parentHome, alt: 'The ScholarEQ parent app home: attendance today, the school bus and fees due' },
+      { image: parentHomework, alt: 'Homework for the coming days in the ScholarEQ parent app' },
+    ],
+  },
+};
+
+const shots = SHOTS[g.key] ?? [];
+const parent = PARENT[g.key];
+/** On a page carried by a moving demo, a still screenshot at the top would only compete with it. */
+const lead = x.shape === 'demo' ? undefined : shots[0];
+const rest = lead ? shots.slice(1) : shots;
 ---
 
-<Base title={`${g.title} for schools: ScholarEQ`} description={g.lead}>
-  <PageHead title={g.headline}>
-    {g.lead}
-    <div class="buttons" slot="more">
-      <a class="button" href="/quotation">Get a quotation</a>
-      <a class="button plain" href="/features">All features</a>
+<Base title={`${g.title} for schools: ScholarEQ`} description={g.lead} noAsk>
+  <section class:list={['top', x.shape]}>
+    <div class="wrap">
+      <div class="words">
+        <p class="eyebrow"><Icon size={17} stroke-width={2.2} aria-hidden="true" />{x.eyebrow}</p>
+        <h1>{g.headline}</h1>
+        <p class="lead">{g.lead}</p>
+        <div class="buttons">
+          <a class="button" href="/quotation">Book a free demo</a>
+          <a class="button plain" href="/features">All features</a>
+        </div>
+      </div>
+      {
+        lead && (
+          <div class="art">
+            <Frame where={lead.where}>
+              <Image src={lead.image} alt={lead.alt} widths={[640, 900, 1300]} sizes="(max-width: 56rem) 92vw, 48vw" loading="eager" />
+            </Frame>
+          </div>
+        )
+      }
     </div>
-  </PageHead>
+  </section>
 
+  {g.key === 'transport' && <section class="section dark"><div class="wrap reveal"><LiveRoute /></div></section>}
+  {g.key === 'alerts' && <section class="section"><div class="wrap reveal"><Alerts /></div></section>}
   {
-    g.key === 'transport' && (
-      <section class="section dark"><div class="wrap"><LiveRoute /></div></section>
+    g.key === 'attendance' && (
+      <section class="section">
+        <div class="wrap ar reveal"><ArView /></div>
+      </section>
     )
   }
-  {g.key === 'alerts' && <section class="section wrap"><Alerts /></section>}
-  {g.key === 'attendance' && <section class="section wrap ar"><ArView /></section>}
+
+  {
+    x.shape === 'wide' && (
+      <section class="section mist">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>What you gain as the owner</h2>
+          </div>
+          <dl class="gains big" data-stagger>
+            {g.gains.map((a) => (
+              <div><dt>{a.title}</dt><dd>{a.text}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={['section', 'flow', x.shape !== 'wide' && 'mist']}>
+    <div class="wrap">
+      <div class="head reveal">
+        <h2>{x.flowTitle}</h2>
+        {x.flowLead && <p class="lead">{x.flowLead}</p>}
+      </div>
+      {
+        x.shape === 'split' ? (
+          <ol class="ladder" data-stagger>
+            {x.flow.map((s) => (
+              <li><h3>{s.title}</h3><p>{s.text}</p></li>
+            ))}
+          </ol>
+        ) : (
+          <ol class="rail" data-stagger>
+            {x.flow.map((s) => (
+              <li><h3>{s.title}</h3><p>{s.text}</p></li>
+            ))}
+          </ol>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    parent && (
+      <section class="section dark">
+        <div class="wrap parent">
+          <div class="head reveal">
+            <p class="eyebrow">The parent app</p>
+            <h2>{parent.title}</h2>
+            <p class="lead">{parent.text}</p>
+            <a class="link" href="/features/alerts">More about the parent app</a>
+          </div>
+          <div class="phones" data-stagger>
+            {parent.shots.map((p) => (
+              <Device>
+                <Image src={p.image} alt={p.alt} widths={[280, 560]} sizes="17.5rem" />
+              </Device>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    x.shape !== 'wide' && (
+      <section class="section">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>What you gain as the owner</h2>
+          </div>
+          <dl class="gains" data-stagger>
+            {g.gains.map((a) => (
+              <div><dt>{a.title}</dt><dd>{a.text}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
 
   <section class="section mist">
     <div class="wrap">
-      <h2>What you gain as the owner</h2>
-      <dl>
-        {g.gains.map((x) => <div><dt>{x.title}</dt><dd>{x.text}</dd></div>)}
-      </dl>
+      <div class="head reveal">
+        <h2>Everything in this area</h2>
+        <p class="lead">{g.items.length} features, all on the same students, staff and fees as the rest of ScholarEQ.</p>
+      </div>
+      <ul class="items" data-stagger>
+        {
+          g.items.map((f) => (
+            <li>
+              <Check size={18} stroke-width={2.6} aria-hidden="true" />
+              <div><h3>{f.name}</h3><p>{f.note}</p></div>
+            </li>
+          ))
+        }
+      </ul>
+      {x.note && <p class="note reveal">{x.note}</p>}
+      {
+        rest.length > 0 && (
+          <div class="more" data-stagger>
+            {rest.map((p) => (
+              <Frame where={p.where}>
+                <Image src={p.image} alt={p.alt} widths={[640, 900, 1300]} sizes="(max-width: 56rem) 92vw, 46vw" />
+              </Frame>
+            ))}
+          </div>
+        )
+      }
     </div>
   </section>
 
-  <section class="section wrap">
-    <h2>What is included</h2>
-    <ul class="items">
-      {g.items.map((f) => <li><h3>{f.name}</h3><p>{f.note}</p></li>)}
-    </ul>
-    {
-      pictures.length > 0 && (
-        <div class="pictures">
-          {pictures.map((p) => (
-            <div class="shot"><Image src={p.image} alt={p.alt} width={1300} /></div>
-          ))}
-        </div>
-      )
-    }
+  <section class="section">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Works together with</p>
+        <h2>It is worth more next to these</h2>
+      </div>
+      <Areas only={x.related} />
+      <p class="all reveal"><a class="link" href="/features">See all {GROUPS.length} areas</a></p>
+    </div>
   </section>
 
-  <section class="section wrap other">
-    <h2>Works together with</h2>
-    <Areas except={g.key} />
+  <section class="end">
+    <div class="wrap reveal">
+      <div>
+        <h2>{x.cta.title}</h2>
+        <p>{x.cta.text}</p>
+      </div>
+      <a class="button" href="/quotation">Book a free demo <ArrowRight size={18} stroke-width={2.4} aria-hidden="true" /></a>
+    </div>
   </section>
 </Base>
 
 <style>
+  .top {
+    padding-block: clamp(2.75rem, 5vw, 4.5rem) clamp(3rem, 5.5vw, 5rem);
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(55rem 26rem at 80% 0%, rgb(29 79 215 / 0.06), transparent 70%),
+      linear-gradient(#fff, var(--mist));
+  }
+  .top .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  /* With a demo under it the headline reads better on its own. */
+  .top.demo .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top.demo .words {
+    max-width: 52rem;
+  }
+  .words {
+    display: grid;
+    gap: 1.35rem;
+    animation: rise 0.6s var(--ease) backwards;
+  }
+  /* Here the area's own icon stands in for the rule the label usually carries. */
+  .words .eyebrow::before {
+    display: none;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(1rem);
+    }
+  }
+  h1 {
+    font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+  }
+  .art {
+    animation: rise 0.7s var(--ease) 0.08s backwards;
+  }
   .ar {
     max-width: 56rem;
   }
-  dl {
+
+  .gains {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 2.5rem clamp(2rem, 5vw, 4rem);
-    margin-top: 2.5rem;
+    gap: 1rem;
   }
-  dt {
-    font-size: 1.45rem;
-    font-weight: 580;
+  .gains > div {
+    padding: 1.6rem 1.6rem 1.4rem;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--blue);
+    border-radius: 0 0 var(--round-lg) var(--round-lg);
+    background: #fff;
+    transition: box-shadow 0.25s var(--ease);
+  }
+  .gains > div:hover {
+    box-shadow: var(--lift-2);
+  }
+  .gains dt {
+    font-size: 1.3rem;
+    font-weight: 600;
     line-height: 1.25;
   }
-  dd {
+  .gains.big dt {
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+  }
+  .gains dd {
     margin-top: 0.5rem;
     color: var(--soft);
   }
+
+  /* The five steps across the page, for an area whose work happens in an order. */
+  .rail {
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+    gap: 1.5rem;
+  }
+  .rail li {
+    counter-increment: step;
+    position: relative;
+    padding-top: 2.6rem;
+  }
+  .rail li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--blue);
+    background: var(--pale);
+  }
+  .rail li::after {
+    content: '';
+    position: absolute;
+    top: 0.85rem;
+    left: 2.3rem;
+    right: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .rail p {
+    margin-top: 0.3rem;
+    color: var(--soft);
+  }
+
+  /* The same steps down the page, where the eye has a screenshot to come back to. */
+  .ladder {
+    counter-reset: step;
+    display: grid;
+    gap: 0;
+    max-width: 44rem;
+  }
+  .ladder li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 1.75rem 3.5rem;
+  }
+  .ladder li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: #fff;
+    background: var(--blue);
+  }
+  .ladder li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 2.5rem;
+    bottom: 0.25rem;
+    left: 1rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .ladder li:last-child {
+    padding-bottom: 0;
+  }
+  .ladder p {
+    margin-top: 0.25rem;
+    color: var(--soft);
+  }
+
+  .parent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .parent .head {
+    margin: 0;
+  }
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+  .phones > :nth-child(2) {
+    margin-top: 2.5rem;
+  }
+
   .items {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-    column-gap: 4rem;
-    margin-top: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem 3rem;
   }
   .items li {
-    padding-block: 1.15rem 0.95rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.85rem;
+    padding-top: 1.1rem;
     border-top: 1px solid var(--line);
+  }
+  .items :global(svg) {
+    margin-top: 0.35rem;
+    color: var(--blue);
+  }
+  .items h3 {
+    font-size: 1.0625rem;
   }
   .items p {
     color: var(--soft);
   }
-  .pictures {
+  .note {
+    max-width: 44rem;
+    margin-top: 2.5rem;
+    padding: 1rem 1.25rem 0.85rem;
+    border-left: 3px solid var(--bus);
+    border-radius: 0 var(--round) var(--round) 0;
+    color: var(--soft);
+    background: #fff;
+  }
+  .more {
     display: grid;
-    gap: 2rem;
-    max-width: 58rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.75rem;
     margin-top: 3rem;
   }
-  .other {
-    padding-top: 0;
+  .all {
+    margin-top: 2rem;
   }
-  .other h2 {
-    margin-bottom: 2rem;
+
+  .end {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--line);
+    background: var(--pale);
+  }
+  .end .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem 3rem;
+  }
+  .end p {
+    max-width: 44rem;
+    margin-top: 0.75rem;
+    color: var(--soft);
+  }
+
+  @media (max-width: 56rem) {
+    .top .wrap,
+    .parent {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .phones > :nth-child(2) {
+      margin-top: 0;
+    }
   }
 </style>

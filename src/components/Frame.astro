@@ -1,0 +1,89 @@
+---
+/**
+ * A screenshot of the school app, shown in a browser window. The bar carries the real
+ * place in the app rather than an address, so nothing is claimed that is not on screen.
+ */
+interface Props {
+  /** Where in the app this is, such as "Transport · Morning route 1". */
+  where: string;
+  /** Cuts the picture to this shape instead of letting it run to its full height. */
+  crop?: string;
+  /** Which part of the picture to keep when it is cut, such as "right top". */
+  focus?: string;
+  class?: string;
+}
+const { where, crop, focus, class: extra } = Astro.props;
+const shape = [crop && `--crop:${crop}`, focus && `--focus:${focus}`].filter(Boolean).join(';');
+---
+
+<figure class:list={['frame', extra]} style={shape || undefined}>
+  <div class="bar" aria-hidden="true">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="where">{where}</span>
+  </div>
+  <div class="glass"><slot /></div>
+</figure>
+
+<style>
+  .frame {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--round-lg);
+    background: #fff;
+    box-shadow: var(--lift-4);
+    transition:
+      box-shadow 0.4s var(--ease),
+      transform 0.4s var(--ease);
+  }
+  .frame:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      var(--lift-4),
+      0 10px 24px -18px rgb(12 29 69 / 0.6);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.6rem 0.9rem 0.5rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: linear-gradient(#fbfcfe, #f4f7fc);
+  }
+  .dots {
+    display: flex;
+    flex: none;
+    gap: 0.35rem;
+  }
+  .dots i {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+    background: #d3dbeb;
+  }
+  .where {
+    overflow: hidden;
+    padding: 0.15rem 0.7rem 0.05rem;
+    border-radius: 0.35rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--soft);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line-soft);
+  }
+  .glass {
+    overflow: hidden;
+  }
+  .glass :global(img) {
+    width: 100%;
+    aspect-ratio: var(--crop, auto);
+    object-fit: cover;
+    object-position: var(--focus, top);
+    /* Just enough to feel like the screen leans forward. More would blur the text. */
+    transition: scale 0.5s var(--ease);
+  }
+  .frame:hover .glass :global(img) {
+    scale: 1.015;
+  }
+</style>
